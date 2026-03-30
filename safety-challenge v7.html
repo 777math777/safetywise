@@ -1,0 +1,2849 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Safety Challenge – Safety Wise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'"/>
+<noscript><link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet"/></noscript>
+<style>
+:root{
+  --orange:#FF6B1A;--orange-glow:rgba(255,107,26,.35);
+  --navy:#0D1B2A;--navy-mid:#162236;--navy-card:#1E2F45;--navy-border:#2A3F58;
+  --gray:#8B9CB0;--gray-light:#C4CDD6;--white:#F0F4F8;
+  --green:#22C55E;--red:#EF4444;--yellow:#F59E0B;--purple:#8B5CF6;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Nunito',sans-serif;background:var(--navy);color:var(--white);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(255,107,26,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,107,26,.04) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;}
+#root{position:relative;z-index:1;}
+
+/* ── CONFIG BANNER ── */
+.config-banner{
+  background:linear-gradient(135deg,rgba(245,158,11,.15),rgba(245,158,11,.05));
+  border:1px solid rgba(245,158,11,.4);border-radius:16px;padding:18px;margin-bottom:16px;
+}
+.config-banner h3{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:#F59E0B;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.config-banner p{font-size:13px;color:var(--gray-light);line-height:1.6;margin-bottom:10px;}
+.config-banner code{background:rgba(255,255,255,.08);border:1px solid var(--navy-border);border-radius:6px;padding:10px 12px;font-size:12px;display:block;margin:8px 0;color:#F59E0B;font-family:monospace;line-height:1.7;word-break:break-all;}
+.config-banner ol{padding-left:18px;font-size:13px;color:var(--gray-light);line-height:2;}
+.config-banner a{color:var(--orange);}
+.config-input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--navy-border);border-radius:10px;
+  padding:10px 14px;font-family:'Nunito',sans-serif;font-size:13px;color:var(--white);outline:none;transition:all .2s;margin-bottom:8px;}
+.config-input:focus{border-color:var(--orange);}
+.config-input::placeholder{color:var(--gray);font-size:12px;}
+
+/* ── LAYOUT ── */
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;}
+.screen{display:none;flex-direction:column;flex:1;padding:20px 16px 90px;}
+.screen.active{display:flex;}
+.auth-screen{display:none;flex-direction:column;justify-content:center;min-height:100vh;padding:24px 20px;max-width:480px;margin:0 auto;}
+.auth-screen.active{display:flex;}
+.splash{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;max-width:480px;margin:0 auto;text-align:center;padding:20px;}
+
+/* ── TOP BAR ── */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;
+  background:rgba(30,47,69,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--navy-border);
+  position:sticky;top:0;z-index:10;}
+.brand{display:flex;align-items:center;gap:8px;}
+.brand-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--orange),#FF3D00);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 14px var(--orange-glow);}
+.brand-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:18px;letter-spacing:1px;}
+.brand-name span{color:var(--orange);}
+.xp-pill{background:linear-gradient(135deg,rgba(255,107,26,.2),rgba(255,107,26,.05));
+  border:1px solid rgba(255,107,26,.4);border-radius:20px;padding:4px 12px;
+  font-weight:800;font-size:13px;color:var(--orange);display:flex;align-items:center;gap:4px;}
+
+/* ── NAV ── */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;
+  background:rgba(22,34,54,.96);backdrop-filter:blur(16px);border-top:1px solid var(--navy-border);
+  display:flex;justify-content:space-around;align-items:center;padding:8px 0 12px;z-index:20;}
+.nav-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+  color:var(--gray);font-size:10px;font-family:'Nunito',sans-serif;transition:all .2s;padding:4px 12px;border-radius:12px;}
+.nav-btn:hover,.nav-btn.active{color:var(--orange);}
+.nav-btn.active .nav-icon{background:rgba(255,107,26,.15);box-shadow:0 0 12px var(--orange-glow);}
+.nav-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;}
+
+/* ── AUTH ── */
+.auth-logo-wrap{text-align:center;margin-bottom:28px;}
+.auth-logo{width:76px;height:76px;background:linear-gradient(135deg,var(--orange),#FF3D00);border-radius:20px;
+  display:flex;align-items:center;justify-content:center;font-size:38px;margin:0 auto 12px;box-shadow:0 0 30px var(--orange-glow);}
+.auth-title{font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;letter-spacing:1px;}
+.auth-title span{color:var(--orange);}
+.auth-subtitle{font-size:13px;color:var(--gray);margin-top:4px;}
+.auth-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:20px;padding:24px;margin-bottom:12px;position:relative;overflow:hidden;}
+.auth-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--orange),#FF3D00);}
+.auth-tabs{display:flex;gap:0;margin-bottom:22px;background:rgba(255,255,255,.04);border-radius:10px;padding:3px;}
+.auth-tab{flex:1;padding:9px;border:none;background:transparent;color:var(--gray);font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;border-radius:8px;transition:all .2s;}
+.auth-tab.active{background:var(--orange);color:#fff;box-shadow:0 2px 10px var(--orange-glow);}
+
+/* ── FIELDS ── */
+.field-wrap{margin-bottom:14px;}
+.field-label{font-size:12px;font-weight:700;color:var(--gray-light);margin-bottom:6px;display:block;letter-spacing:.3px;}
+.field-input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--navy-border);border-radius:10px;
+  padding:12px 14px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--white);outline:none;transition:all .2s;}
+.field-input:focus{border-color:var(--orange);background:rgba(255,107,26,.05);}
+.field-input::placeholder{color:var(--gray);}
+.field-input.error{border-color:var(--red);}
+.field-select{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--navy-border);border-radius:10px;
+  padding:12px 14px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--white);outline:none;transition:all .2s;cursor:pointer;appearance:none;}
+.field-select:focus{border-color:var(--orange);}
+.field-select option{background:var(--navy-card);}
+.field-select.error{border-color:var(--red);}
+.field-error{font-size:11px;color:var(--red);margin-top:4px;font-weight:700;}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--gray);font-size:12px;}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--navy-border);}
+.avatar-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;}
+.avatar-opt{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.05);border:2px solid var(--navy-border);
+  cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.avatar-opt:hover,.avatar-opt.sel{border-color:var(--orange);background:rgba(255,107,26,.12);transform:scale(1.1);}
+
+/* ── CARDS ── */
+.card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:16px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--orange),transparent);}
+.card-glow::after{content:'';position:absolute;top:-40px;right:-40px;width:120px;height:120px;background:radial-gradient(circle,rgba(255,107,26,.1),transparent 70%);pointer-events:none;}
+
+/* ── WISE / MATHEUS ── */
+.wise-bubble{display:flex;align-items:flex-start;gap:12px;background:linear-gradient(135deg,rgba(139,92,246,.15),rgba(139,92,246,.05));border:1px solid rgba(139,92,246,.3);border-radius:16px;padding:14px;margin-bottom:16px;}
+.wise-avatar{width:50px;height:50px;flex-shrink:0;background:linear-gradient(135deg,#4C1D95,#7C3AED);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 16px rgba(139,92,246,.4);position:relative;}
+.wise-avatar::after{content:'●';position:absolute;top:2px;right:2px;font-size:8px;color:var(--green);}
+.wise-text{font-size:14px;line-height:1.5;color:var(--gray-light);}
+.wise-text strong{color:var(--white);}
+.matheus-celebrate{display:flex;align-items:flex-start;gap:12px;background:linear-gradient(135deg,rgba(34,197,94,.15),rgba(34,197,94,.05));border:1px solid rgba(34,197,94,.3);border-radius:16px;padding:14px;margin-top:12px;animation:slideUp .4s ease;}
+.matheus-avatar{width:50px;height:50px;flex-shrink:0;background:linear-gradient(135deg,#065F46,#059669);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;}
+.feedback-wrong{background:linear-gradient(135deg,rgba(239,68,68,.15),rgba(239,68,68,.05));border:1px solid rgba(239,68,68,.3);border-radius:16px;padding:14px;margin-top:12px;animation:slideUp .4s ease;}
+
+/* ── PROGRESS ── */
+.progress-wrap{margin-bottom:16px;}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--gray);margin-bottom:6px;}
+.progress-track{height:8px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),#FF3D00);transition:width .5s cubic-bezier(.4,0,.2,1);box-shadow:0 0 8px var(--orange-glow);}
+.xp-bar-wrap{background:rgba(255,107,26,.08);border:1px solid rgba(255,107,26,.2);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+.xp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.xp-level{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:15px;color:var(--orange);}
+.xp-next{font-size:11px;color:var(--gray);}
+
+/* ── QUIZ ── */
+.question-header{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.nr-badge{background:rgba(255,107,26,.2);border:1px solid rgba(255,107,26,.4);color:var(--orange);font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;font-family:'Rajdhani',sans-serif;letter-spacing:1px;}
+.q-counter{font-size:11px;color:var(--gray);margin-left:auto;}
+.question-text{font-size:16px;font-weight:700;line-height:1.45;margin-bottom:18px;}
+.options-list{display:flex;flex-direction:column;gap:10px;}
+.option-btn{background:rgba(255,255,255,.04);border:1.5px solid var(--navy-border);border-radius:12px;padding:14px 16px;text-align:left;cursor:pointer;font-family:'Nunito',sans-serif;font-size:14px;color:var(--gray-light);transition:all .2s;display:flex;align-items:center;gap:10px;}
+.option-btn:hover{border-color:var(--orange);background:rgba(255,107,26,.08);color:var(--white);transform:translateX(4px);}
+.option-btn.correct{border-color:var(--green);background:rgba(34,197,94,.12);color:var(--green);}
+.option-btn.wrong{border-color:var(--red);background:rgba(239,68,68,.1);color:var(--red);}
+.option-btn.disabled{pointer-events:none;}
+.option-letter{width:26px;height:26px;border-radius:6px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0;font-family:'Rajdhani',sans-serif;}
+
+/* ── BADGES ── */
+.badges-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.badge-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;padding:14px 10px;text-align:center;transition:all .25s;}
+.badge-card.unlocked{border-color:var(--orange);background:linear-gradient(135deg,rgba(255,107,26,.1),var(--navy-card));}
+.badge-card.unlocked:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(255,107,26,.2);}
+.badge-icon{font-size:32px;margin-bottom:6px;}
+.badge-name{font-size:12px;font-weight:700;margin-bottom:2px;}
+.badge-desc{font-size:10px;color:var(--gray);line-height:1.3;}
+.badge-locked{opacity:.35;filter:grayscale(1);}
+
+/* ── RANKING ── */
+.rank-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;margin-bottom:8px;background:rgba(255,255,255,.03);border:1px solid transparent;transition:all .2s;}
+.rank-item.mine{border-color:rgba(255,107,26,.4);background:rgba(255,107,26,.08);}
+.rank-num{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;font-family:'Rajdhani',sans-serif;flex-shrink:0;}
+.rank-num.gold{background:linear-gradient(135deg,#F59E0B,#D97706);color:#fff;}
+.rank-num.silver{background:linear-gradient(135deg,#9CA3AF,#6B7280);color:#fff;}
+.rank-num.bronze{background:linear-gradient(135deg,#B45309,#92400E);color:#fff;}
+.rank-num.other{background:rgba(255,255,255,.08);color:var(--gray);}
+.rank-info{flex:1;}
+.rank-name{font-weight:700;font-size:14px;}
+.rank-sector{font-size:11px;color:var(--gray);}
+.rank-score{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:16px;color:var(--orange);}
+
+/* ── STATS ── */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px;}
+.stat-box{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:12px;padding:12px 8px;text-align:center;}
+.stat-val{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:22px;color:var(--orange);}
+.stat-lbl{font-size:10px;color:var(--gray);font-weight:600;text-transform:uppercase;letter-spacing:.5px;}
+
+/* ── SECTION TITLE ── */
+.sec-title{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:18px;letter-spacing:.5px;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--navy-border),transparent);}
+
+/* ── MODULE CARDS ── */
+.module-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;padding:16px;margin-bottom:10px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .22s;}
+.module-card:hover{border-color:var(--orange);transform:translateX(4px);box-shadow:0 4px 20px rgba(255,107,26,.15);}
+.module-icon{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.module-info{flex:1;}
+.module-name{font-weight:700;font-size:15px;margin-bottom:2px;}
+.module-sub{font-size:12px;color:var(--gray);}
+.module-badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:rgba(255,107,26,.15);color:var(--orange);font-family:'Rajdhani',sans-serif;letter-spacing:.5px;}
+
+/* ── RESULT ── */
+.result-circle{width:110px;height:110px;border-radius:50%;border:4px solid var(--orange);display:flex;align-items:center;justify-content:center;flex-direction:column;margin:20px auto;box-shadow:0 0 30px var(--orange-glow);font-family:'Rajdhani',sans-serif;}
+.result-score{font-size:32px;font-weight:700;color:var(--orange);}
+.result-label{font-size:11px;color:var(--gray);}
+
+/* ── BUTTONS ── */
+.btn-primary{background:linear-gradient(135deg,var(--orange),#FF3D00);color:#fff;border:none;border-radius:12px;padding:14px 24px;font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;cursor:pointer;width:100%;transition:all .2s;box-shadow:0 4px 16px rgba(255,107,26,.35);margin-top:8px;}
+.btn-primary:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,26,.5);}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;}
+.btn-secondary{background:transparent;border:1.5px solid var(--navy-border);color:var(--gray-light);border-radius:12px;padding:12px 24px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;width:100%;transition:all .2s;margin-top:8px;}
+.btn-secondary:hover{border-color:var(--orange);color:var(--orange);}
+.btn-danger{background:rgba(239,68,68,.1);border:1.5px solid rgba(239,68,68,.3);color:var(--red);border-radius:12px;padding:11px 24px;font-family:'Nunito',sans-serif;font-weight:700;font-size:14px;cursor:pointer;width:100%;transition:all .2s;margin-top:8px;}
+.btn-danger:hover{background:rgba(239,68,68,.2);}
+
+/* ── SPINNER ── */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .65s linear infinite;vertical-align:middle;margin-right:6px;}
+
+/* ── TOAST ── */
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--navy-card);border:1px solid var(--orange);border-radius:12px;padding:10px 20px;font-size:13px;font-weight:700;color:var(--orange);z-index:9999;opacity:0;transition:all .35s;pointer-events:none;max-width:320px;text-align:center;white-space:pre-wrap;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:var(--green);color:var(--green);}
+.toast.error{border-color:var(--red);color:var(--red);}
+
+/* ── LIBRARY SCREEN ── */
+.nr-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;padding:0;margin-bottom:10px;overflow:hidden;transition:all .22s;cursor:pointer;}
+.nr-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.3);}
+.nr-card-header{display:flex;align-items:center;gap:12px;padding:14px 16px;}
+.nr-card-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.nr-card-info{flex:1;}
+.nr-card-title{font-weight:800;font-size:14px;margin-bottom:2px;}
+.nr-card-update{font-size:10px;color:var(--gray);line-height:1.3;}
+.nr-card-chevron{font-size:16px;color:var(--gray);transition:transform .2s;}
+.nr-card.open .nr-card-chevron{transform:rotate(90deg);}
+.nr-badge-pill{font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;display:inline-block;margin-bottom:4px;}
+.nr-card-body{padding:0 16px 14px;border-top:1px solid var(--navy-border);display:none;}
+.nr-card.open .nr-card-body{display:block;}
+.nr-card-desc{font-size:13px;color:var(--gray-light);line-height:1.55;margin:10px 0 10px;}
+.nr-highlight{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--gray-light);margin-bottom:6px;line-height:1.4;}
+.nr-highlight::before{content:'▸';color:var(--orange);flex-shrink:0;margin-top:1px;}
+.lock-overlay{background:linear-gradient(135deg,rgba(255,107,26,.08),rgba(255,107,26,.03));border:1px solid rgba(255,107,26,.25);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px;}
+.lock-icon{font-size:40px;margin-bottom:10px;}
+.lock-title{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;margin-bottom:6px;}
+.lock-desc{font-size:13px;color:var(--gray);line-height:1.5;margin-bottom:14px;}
+.xp-progress-bar{height:10px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden;margin-bottom:6px;}
+.xp-progress-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),#FF3D00);box-shadow:0 0 8px var(--orange-glow);}
+.search-input{width:100%;background:rgba(255,255,255,.05);border:1.5px solid var(--navy-border);border-radius:12px;padding:11px 14px 11px 38px;font-family:'Nunito',sans-serif;font-size:14px;color:var(--white);outline:none;transition:all .2s;margin-bottom:14px;}
+.search-input:focus{border-color:var(--orange);background:rgba(255,107,26,.05);}
+.search-wrap{position:relative;}
+.search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:15px;pointer-events:none;}
+.filter-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.filter-pill{padding:5px 12px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--navy-border);background:transparent;color:var(--gray);font-family:'Nunito',sans-serif;transition:all .2s;}
+.filter-pill.active,.filter-pill:hover{border-color:var(--orange);color:var(--orange);background:rgba(255,107,26,.08);}
+
+/* ── SHOP ── */
+.shop-hero{background:linear-gradient(135deg,rgba(255,107,26,.15),rgba(255,61,0,.05));border:1px solid rgba(255,107,26,.3);border-radius:18px;padding:18px;margin-bottom:16px;position:relative;overflow:hidden;}
+.shop-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:130px;height:130px;background:radial-gradient(circle,rgba(255,107,26,.15),transparent 70%);}
+.shop-hero-title{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;margin-bottom:4px;}
+.shop-hero-title span{color:var(--orange);}
+.shop-hero-sub{font-size:12px;color:var(--gray-light);line-height:1.5;}
+.shop-hero-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,107,26,.2);border:1px solid rgba(255,107,26,.4);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:var(--orange);margin-bottom:10px;}
+
+.cat-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px;scrollbar-width:none;}
+.cat-row::-webkit-scrollbar{display:none;}
+.cat-pill{white-space:nowrap;padding:7px 14px;border-radius:20px;border:1px solid var(--navy-border);background:transparent;color:var(--gray);font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:5px;}
+.cat-pill.active{background:var(--orange);border-color:var(--orange);color:#fff;box-shadow:0 2px 10px var(--orange-glow);}
+.cat-pill:hover:not(.active){border-color:var(--orange);color:var(--orange);}
+
+.products-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.product-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .25s;position:relative;}
+.product-card:hover{border-color:var(--orange);transform:translateY(-3px);box-shadow:0 8px 24px rgba(255,107,26,.18);}
+.product-card.out-of-stock{opacity:.55;}
+.product-img{width:100%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;}
+.product-badge-tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;}
+.badge-new{background:rgba(34,197,94,.9);color:#fff;}
+.badge-hot{background:rgba(255,107,26,.9);color:#fff;}
+.badge-sale{background:rgba(239,68,68,.9);color:#fff;}
+.badge-out{background:rgba(139,92,246,.9);color:#fff;}
+.product-info{padding:10px 10px 12px;}
+.product-name{font-weight:700;font-size:13px;line-height:1.3;margin-bottom:4px;}
+.product-sub{font-size:10px;color:var(--gray);margin-bottom:8px;line-height:1.3;}
+.product-price-row{display:flex;align-items:center;justify-content:space-between;}
+.product-price{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:17px;color:var(--orange);}
+.product-old-price{font-size:11px;color:var(--gray);text-decoration:line-through;margin-right:4px;}
+.add-to-cart-btn{width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,var(--orange),#FF3D00);border:none;color:#fff;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s;box-shadow:0 2px 8px var(--orange-glow);}
+.add-to-cart-btn:hover{transform:scale(1.12);}
+.add-to-cart-btn:disabled{background:rgba(255,255,255,.1);box-shadow:none;cursor:not-allowed;}
+
+.cart-fab{position:fixed;bottom:80px;right:16px;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#FF3D00);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 20px var(--orange-glow);z-index:19;transition:all .2s;}
+.cart-fab:hover{transform:scale(1.1);}
+.cart-fab-badge{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--navy);}
+
+.cart-sheet{position:fixed;inset:0;z-index:250;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;}
+.cart-sheet-bg{position:absolute;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);}
+.cart-sheet-inner{position:relative;background:var(--navy-card);border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:0 0 32px;max-height:85vh;display:flex;flex-direction:column;}
+.cart-sheet-header{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 14px;}
+.cart-sheet-title{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.cart-items-list{overflow-y:auto;flex:1;padding:0 16px;}
+.cart-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.cart-item:last-child{border-bottom:none;}
+.cart-item-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0;}
+.cart-item-info{flex:1;}
+.cart-item-name{font-weight:700;font-size:13px;margin-bottom:2px;}
+.cart-item-price{font-size:12px;color:var(--orange);font-weight:700;}
+.cart-item-controls{display:flex;align-items:center;gap:8px;}
+.qty-btn{width:28px;height:28px;border-radius:8px;background:rgba(255,255,255,.07);border:1px solid var(--navy-border);color:var(--white);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.qty-btn:hover{background:rgba(255,107,26,.2);border-color:var(--orange);}
+.qty-val{font-weight:700;font-size:14px;min-width:18px;text-align:center;}
+.cart-footer{padding:16px 20px 0;border-top:1px solid var(--navy-border);}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.cart-total-label{font-size:13px;color:var(--gray);}
+.cart-total-val{font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;color:var(--orange);}
+.empty-cart{text-align:center;padding:32px 20px;}
+
+.product-detail-overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:280;display:flex;align-items:flex-end;justify-content:center;}
+.product-detail-sheet{background:var(--navy-card);border-radius:24px 24px 0 0;width:100%;max-width:480px;padding:24px 20px 36px;max-height:92vh;overflow-y:auto;}
+.product-detail-img{width:100%;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;font-size:90px;border-radius:16px;margin-bottom:18px;background:rgba(255,107,26,.06);border:1px solid rgba(255,107,26,.15);}
+.product-detail-name{font-family:'Rajdhani',sans-serif;font-size:24px;font-weight:700;margin-bottom:6px;}
+.product-detail-desc{font-size:14px;color:var(--gray-light);line-height:1.6;margin-bottom:16px;}
+.spec-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:13px;}
+.spec-label{color:var(--gray);}
+.spec-val{font-weight:700;}
+.review-stars{color:#F59E0B;font-size:16px;letter-spacing:2px;}
+
+/* ── VIDEOS ── */
+.video-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:16px;overflow:hidden;margin-bottom:14px;transition:all .22s;cursor:pointer;}
+.video-card:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,107,26,.15);}
+.video-thumb{position:relative;width:100%;aspect-ratio:16/9;background:#000;overflow:hidden;}
+.video-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.video-play-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.3);transition:background .2s;}
+.video-card:hover .video-play-overlay{background:rgba(0,0,0,.1);}
+.play-btn{width:54px;height:54px;border-radius:50%;background:rgba(255,0,0,.9);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 16px rgba(255,0,0,.4);}
+.video-duration{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:'Rajdhani',sans-serif;}
+.video-info{padding:14px;}
+.video-title{font-weight:700;font-size:14px;line-height:1.4;margin-bottom:6px;}
+.video-meta{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--gray);}
+.video-nr-tag{background:rgba(255,107,26,.15);border:1px solid rgba(255,107,26,.3);color:var(--orange);font-size:10px;font-weight:700;padding:2px 7px;border-radius:4px;font-family:'Rajdhani',sans-serif;}
+.yt-channel-banner{display:flex;align-items:center;gap:12px;padding:14px 16px;background:linear-gradient(135deg,rgba(255,0,0,.12),rgba(255,0,0,.04));border:1px solid rgba(255,0,0,.25);border-radius:14px;margin-bottom:16px;cursor:pointer;transition:all .2s;}
+.yt-channel-banner:hover{border-color:rgba(255,0,0,.5);}
+.yt-logo{width:44px;height:44px;background:red;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+.yt-channel-info{flex:1;}
+.yt-channel-name{font-weight:700;font-size:15px;}
+.yt-channel-sub{font-size:12px;color:var(--gray);}
+.yt-sub-btn{background:red;color:#fff;border:none;border-radius:8px;padding:7px 14px;font-family:'Nunito',sans-serif;font-weight:700;font-size:12px;cursor:pointer;white-space:nowrap;}
+.video-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;}
+.video-modal-inner{width:100%;max-width:480px;}
+.video-iframe-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;}
+.video-iframe-wrap iframe{width:100%;height:100%;border:none;}
+.video-modal-title{font-weight:700;font-size:15px;margin:12px 0 4px;color:#fff;line-height:1.4;}
+.video-modal-close{display:flex;justify-content:flex-end;margin-bottom:10px;}
+.close-btn{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:7px 14px;font-family:'Nunito',sans-serif;font-weight:700;font-size:13px;cursor:pointer;}
+.video-filter-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none;}
+.video-filter-row::-webkit-scrollbar{display:none;}
+.vfilter-pill{white-space:nowrap;padding:6px 14px;border-radius:20px;border:1px solid var(--navy-border);background:transparent;color:var(--gray);font-family:'Nunito',sans-serif;font-size:12px;font-weight:700;cursor:pointer;transition:all .2s;}
+.vfilter-pill.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+.config-yt-card{background:linear-gradient(135deg,rgba(255,0,0,.1),rgba(255,0,0,.03));border:1px solid rgba(255,0,0,.25);border-radius:16px;padding:18px;margin-bottom:16px;}
+.config-yt-card h3{font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:700;color:#FF4444;margin-bottom:10px;}
+
+/* ── PROFILE EDIT ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:200;display:flex;align-items:flex-end;justify-content:center;}
+.modal-sheet{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:24px 24px 0 0;padding:24px 20px 36px;width:100%;max-width:480px;animation:sheetUp .3s cubic-bezier(.32,0,.67,0);}
+.modal-handle{width:40px;height:4px;border-radius:99px;background:var(--navy-border);margin:0 auto 20px;}
+.modal-title{font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;margin-bottom:18px;display:flex;align-items:center;gap:8px;}
+.photo-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:6px;}
+.photo-opt{aspect-ratio:1;border-radius:14px;background:rgba(255,255,255,.05);border:2px solid var(--navy-border);
+  cursor:pointer;font-size:26px;display:flex;align-items:center;justify-content:center;transition:all .2s;}
+.photo-opt:hover,.photo-opt.sel{border-color:var(--orange);background:rgba(255,107,26,.12);transform:scale(1.08);}
+.upload-zone{border:2px dashed var(--navy-border);border-radius:14px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:12px;position:relative;}
+.upload-zone:hover{border-color:var(--orange);background:rgba(255,107,26,.05);}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.upload-preview{width:70px;height:70px;border-radius:50%;object-fit:cover;border:3px solid var(--orange);margin:0 auto 8px;display:block;box-shadow:0 0 16px var(--orange-glow);}
+.edit-avatar-wrap{position:relative;width:90px;margin:0 auto 16px;cursor:pointer;}
+.edit-avatar-img{width:90px;height:90px;border-radius:50%;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,107,26,.1);box-shadow:0 0 24px var(--orange-glow);overflow:hidden;}
+.edit-avatar-img img{width:100%;height:100%;object-fit:cover;}
+.edit-avatar-badge{position:absolute;bottom:2px;right:2px;width:26px;height:26px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center;font-size:13px;box-shadow:0 2px 8px rgba(0,0,0,.3);}
+@keyframes sheetUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+
+/* ── MISC ── */
+.welcome-hero{background:linear-gradient(135deg,var(--navy-mid),rgba(255,107,26,.05));border:1px solid var(--navy-border);border-radius:20px;padding:22px;margin-bottom:16px;position:relative;overflow:hidden;}
+.welcome-hero::before{content:'';position:absolute;top:-30px;right:-30px;width:140px;height:140px;background:radial-gradient(circle,rgba(255,107,26,.12),transparent 70%);}
+.streak-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;color:#F59E0B;}
+.history-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.history-pill{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(255,255,255,.05);border:1px solid var(--navy-border);}
+.history-pill.win{border-color:rgba(34,197,94,.3);color:var(--green);}
+.history-pill.loss{border-color:rgba(239,68,68,.3);color:var(--red);}
+.rank-update-banner{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;margin-bottom:12px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);animation:slideUp .4s ease;}
+.rank-update-banner .txt{font-size:13px;font-weight:700;color:var(--green);}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.info-row:last-child{border-bottom:none;}
+.info-label{font-size:12px;color:var(--gray);font-weight:600;}
+.info-value{font-size:13px;font-weight:700;}
+.firebase-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(255,160,0,.1);border:1px solid rgba(255,160,0,.3);border-radius:8px;padding:4px 10px;font-size:11px;font-weight:700;color:#FFA000;margin-bottom:14px;}
+
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--navy-border);border-radius:4px;}
+
+@keyframes slideUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 var(--orange-glow);}50%{box-shadow:0 0 0 8px transparent;}}
+@keyframes confetti{0%{transform:translateY(0) rotate(0deg);opacity:1;}100%{transform:translateY(70px) rotate(360deg);opacity:0;}}
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.pop-in{animation:slideUp .35s ease;}
+.fade-in{animation:fadeIn .4s ease;}
+.pulse{animation:pulse 2s infinite;}
+.confetti-container{position:fixed;top:0;left:50%;transform:translateX(-50%);width:480px;height:100%;pointer-events:none;z-index:99;overflow:hidden;}
+.confetti-piece{position:absolute;animation:confetti 1.2s ease forwards;opacity:0;}
+</style>
+  <!-- Firebase Compat SDK — carregado de forma resiliente -->
+  <script>
+  // Detecta se está rodando via file:// (celular local) ou servidor
+  window.IS_FILE_PROTOCOL = location.protocol === 'file:';
+  window.FIREBASE_READY = false;
+  window.FIREBASE_LOAD_ERROR = false;
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"
+    onerror="window.FIREBASE_LOAD_ERROR=true;window.FIREBASE_READY=false;console.warn('Firebase CDN failed - usando modo offline');">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"
+    onerror="window.FIREBASE_LOAD_ERROR=true;">
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"
+    onerror="window.FIREBASE_LOAD_ERROR=true;">
+  </script>
+</head>
+<body>
+<div id="root"></div>
+<div class="confetti-container" id="confetti"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ================================================================
+//  FIREBASE IMPORTS  (CDN modular v11)
+// ================================================================
+
+// ================================================================
+//  ⚠️  CONFIGURAÇÃO FIREBASE
+//  Substitua os valores abaixo com os do seu projeto Firebase.
+//  Console: https://console.firebase.google.com
+//  Projeto → Configurações → Seus apps → SDK Web
+// ================================================================
+const FIREBASE_CONFIG = {
+  apiKey:            "AIzaSyCJ6nbxAsvP-0uOhnr0Tb6_1mVw1DBV0IA",
+  authDomain:        "safetyappchallenger.firebaseapp.com",
+  projectId:         "safetyappchallenger",
+  storageBucket:     "safetyappchallenger.firebasestorage.app",
+  messagingSenderId: "989352340540",
+  appId:             "1:989352340540:web:3c5b163ac1b67c0ceaa739"
+};
+
+// Verifica se as credenciais foram preenchidas
+const CONFIG_OK = !Object.values(FIREBASE_CONFIG).some(v => v.startsWith('SUA_') || v.startsWith('SEU_'));
+
+// ================================================================
+//  BANCO DE 20 QUESTÕES
+// ================================================================
+const allQuestions=[
+  {nr:'NR-33',q:'Qual documento formaliza as medidas de controle e autoriza a entrada em espaço confinado?',opts:['Ordem de Serviço (OS)','Permissão de Entrada e Trabalho (PET)','Análise Ergonômica do Trabalho (AET)','Laudo Técnico de Condições Ambientais (LTCAT)'],correct:1,explanation:'A PET é obrigatória pela NR-33 e reúne medidas de controle, análise de riscos e planos de emergência antes de qualquer entrada em espaço confinado.'},
+  {nr:'NR-33',q:'Qual o percentual mínimo de oxigênio para entrada segura em espaço confinado?',opts:['16% de volume','18% de volume','19,5% de volume','21,5% de volume'],correct:2,explanation:'A NR-33 define 19,5% como mínimo aceitável de O₂. Abaixo disso há risco imediato de asfixia e o ambiente é considerado imediatamente perigoso à vida.'},
+  {nr:'NR-23',q:'Incêndio em painel elétrico energizado: qual classe e extintor corretos?',opts:['Classe A — extintor de água pressurizada','Classe B — extintor de espuma mecânica','Classe C — extintor de CO₂ ou pó químico seco','Classe D — extintor específico para metais'],correct:2,explanation:'Equipamentos elétricos energizados são Classe C. Água e espuma conduzem eletricidade; use CO₂ ou pó químico seco.'},
+  {nr:'NR-26',q:'A rotulagem preventiva de produtos químicos perigosos deve seguir qual sistema internacional?',opts:['ISO 9001','GHS — Sistema Globalmente Harmonizado da ONU','OHSAS 18001','ABNT NBR 14725'],correct:1,explanation:'A NR-26 exige o GHS, com pictogramas de perigo, palavra de advertência e frases de risco padronizadas internacionalmente.'},
+  {nr:'NR-35',q:'Qual carga horária mínima é exigida no treinamento para trabalho em altura pela NR-35?',opts:['4 horas teóricas','8 horas, teórico e prático','16 horas (8 teóricas + 8 práticas)','24 horas com reciclagem anual'],correct:1,explanation:'A NR-35 exige mínimo de 8 horas (teórico e prático), cobrindo análise de riscos, EPIs para altura e sistemas de ancoragem.'},
+  {nr:'NR-10',q:'Qual procedimento deve ser adotado antes de iniciar serviço em instalação elétrica?',opts:['Usar luvas de borracha e iniciar normalmente','Comunicar ao supervisor e aguardar autorização verbal','Desenergizar, bloquear, sinalizar e verificar ausência de tensão (lockout/tagout)','Reduzir a tensão para 127V antes de intervir'],correct:2,explanation:'A NR-10 exige lockout/tagout: desenergizar, bloquear a fonte, sinalizar e confirmar ausência de tensão antes de qualquer intervenção.'},
+  {nr:'NR-1',q:'Com a atualização da NR-1 (Portaria MTE 1.419/2024), qual documento substituiu o PPRA?',opts:['PCMSO','SIPAT','PGR — Programa de Gerenciamento de Riscos','PPP — Perfil Profissiográfico Previdenciário'],correct:2,explanation:'O PPRA foi extinto e migrou para o PGR (GRO/NR-1). O PGR inclui Inventário de Riscos, Plano de Ação e monitoramento contínuo.'},
+  {nr:'NR-12',q:'O que é a "zona de perigo" em máquinas e equipamentos, conforme NR-12?',opts:['Área de armazenamento de peças sobressalentes','Qualquer região ao redor da máquina onde a presença de pessoas representa risco','O local designado para manutenção preventiva','A área delimitada pelo campo de visão do operador'],correct:1,explanation:'A NR-12 define zona de perigo como qualquer região ao redor ou dentro da máquina onde haja risco à segurança do trabalhador.'},
+  {nr:'NR-17',q:'Em posto com digitação contínua, qual medida está em conformidade com a NR-17?',opts:['Remover apoio dos pés e elevar monitor acima da linha dos olhos','Cadeira com apoio lombar, antebraços apoiados, monitor na linha dos olhos e pausas regulares','Reduzir pausas para aumentar produtividade','Posicionar teclado distante para forçar alongamento dos punhos'],correct:1,explanation:'A NR-17 exige cadeira regulável com apoio lombar, antebraços apoiados, monitor na linha dos olhos e pausas periódicas para prevenir LER/DORT.'},
+  {nr:'NR-5',q:'Qual alteração a revisão da NR-5 introduziu no nome da CIPA?',opts:['Extinção do mapa de riscos obrigatório','Obrigatoriedade de reunião semanal','A CIPA passou a atuar na prevenção e combate ao assédio moral e sexual no trabalho','Redução do mandato de 1 ano para 6 meses'],correct:2,explanation:'A NR-5 foi atualizada para incluir prevenção e combate ao assédio moral e sexual, refletida no novo nome da comissão.'},
+  {nr:'NR-9',q:'O ruído ocupacional é classificado como qual tipo de risco pela NR-9?',opts:['Risco químico','Risco biológico','Risco físico','Risco ergonômico'],correct:2,explanation:'O ruído é agente de risco físico. Exposição acima de 85 dB(A) em 8h exige medidas de controle; acima de 115 dB(A) é proibida sem proteção.'},
+  {nr:'NR-7',q:'Qual programa, exigido pela NR-7, define as ações de saúde para preservação da saúde dos trabalhadores?',opts:['PGR','PCMSO — Programa de Controle Médico de Saúde Ocupacional','LTCAT','PPRA'],correct:1,explanation:'O PCMSO (NR-7), coordenado por médico do trabalho, define exames admissionais, periódicos, demissionais e de retorno ao trabalho.'},
+  {nr:'NR-6',q:'O CA (Certificado de Aprovação) de um EPI é emitido por qual órgão?',opts:['INMETRO','ABNT','Ministério do Trabalho e Emprego (MTE)','Conselho Federal de Engenharia (CONFEA)'],correct:2,explanation:'O CA é emitido pelo MTE após análise em laboratório credenciado, garantindo que o EPI cumpre as normas de proteção vigentes.'},
+  {nr:'NR-18',q:'Na construção civil, a partir de qual altura a NR-18 torna obrigatória a instalação de guarda-corpo?',opts:['Acima de 1,0 m','Acima de 1,5 m','Acima de 2,0 m','Acima de 3,0 m'],correct:2,explanation:'A NR-18 determina que diferenças de nível acima de 2,0 m exigem proteção coletiva como guarda-corpo, bandeja e/ou tela.'},
+  {nr:'NR-15',q:'Quais são os graus do adicional de insalubridade previstos na NR-15?',opts:['Leve (10%), moderado (20%) e grave (40%)','Mínimo (5%), médio (15%) e máximo (30%)','Mínimo (10%), médio (20%) e máximo (40%)','Leve (15%), médio (25%) e elevado (50%)'],correct:2,explanation:'A NR-15 prevê insalubridade em grau mínimo (10%), médio (20%) e máximo (40%) sobre o salário mínimo.'},
+  {nr:'NR-11',q:'Conforme NR-11, qual qualificação mínima o operador de empilhadeira deve ter?',opts:['Apenas CNH categoria B','Treinamento específico com teoria, prática e avaliação comprovada','Habilitação técnica em mecânica industrial','Formação em segurança do trabalho pelo SENAI'],correct:1,explanation:'A NR-11 exige treinamento específico do operador, com conteúdo teórico e prático, cobrindo operação segura, manutenção e tráfego interno.'},
+  {nr:'NR-35',q:'Em trabalhos em altura, qual é o requisito mínimo do ponto de ancoragem?',opts:['Suportar pelo menos 5 kN por trabalhador','Suportar pelo menos 10 kN por trabalhador','Suportar pelo menos 15 kN por trabalhador','Qualquer ponto fixo disponível na estrutura'],correct:2,explanation:'A NR-35 exige que o ponto de ancoragem suporte no mínimo 15 kN (≈1.500 kgf) por trabalhador, devendo ser inspecionado antes de cada uso.'},
+  {nr:'NR-10',q:'Acima de qual tensão uma instalação é classificada como Extra Alta Tensão (EAT) pela NR-10?',opts:['Acima de 220 V','Acima de 1.000 V CA ou 1.500 V CC','Acima de 69 kV','Acima de 230 kV'],correct:3,explanation:'A NR-10 classifica: Baixa Tensão (até 1 kV), Alta Tensão (1 kV a 230 kV) e Extra Alta Tensão (acima de 230 kV).'},
+  {nr:'NR-9',q:'Qual é a hierarquia correta de controle de riscos ambientais segundo a NR-9?',opts:['EPI → EPC → Medidas administrativas → Eliminação','Medidas administrativas → EPI → EPC → Eliminação','Eliminação → Controles de engenharia (EPC) → Medidas administrativas → EPI','EPC → EPI → Eliminação → Medidas administrativas'],correct:2,explanation:'A hierarquia prioriza: 1) Eliminação, 2) Substituição, 3) EPC, 4) Medidas administrativas e 5) EPI como última barreira.'},
+  {nr:'NR-4',q:'Qual fator principal determina a composição do SESMT (NR-4) em uma empresa?',opts:['Faturamento anual da empresa','Número de trabalhadores e grau de risco da atividade econômica','Localização geográfica da empresa','Quantidade de filiais registradas no CNPJ'],correct:1,explanation:'A NR-4 define a composição do SESMT com base no número de empregados e no grau de risco (1 a 4) conforme a atividade econômica.'}
+];
+
+
+// ================================================================
+//  BIBLIOTECA DE NRs — dados atualizados 2024/2025
+// ================================================================
+const NR_LIBRARY = [
+  {
+    id:'NR-1', icon:'📋', color:'#FF6B1A',
+    name:'NR-1 – Disposições Gerais e GRO',
+    update:'Portaria MTE nº 1.419/2024 · Vigência riscos psicossociais: mai/2026',
+    badge:'🔴 Atualizada',
+    desc:'Norma-mãe: estabelece campo de aplicação, termos e definições comuns a todas as NRs. Contém os requisitos do GRO (Gerenciamento de Riscos Ocupacionais), PGR, AAT e PRE.',
+    highlights:[
+      'PGR obrigatório: Inventário de Riscos + Plano de Ação',
+      'Riscos psicossociais incluídos no PGR (vigência mai/2026)',
+      'AAT — Análise de Acidentes de Trabalho obrigatória',
+      'PRE — Plano de Resposta a Emergências exigido',
+      'Treinamentos permitidos na modalidade EAD (Anexo II)',
+      'Direito de recusa do trabalhador a risco grave/iminente',
+      'Novo conceito: "Avaliação de Riscos" e "Identificação de Perigos"',
+    ]
+  },
+  {
+    id:'NR-3', icon:'🚨', color:'#EF4444',
+    name:'NR-3 – Embargo e Interdição',
+    update:'Vigente — sem atualizações recentes',
+    badge:'🟢 Vigente',
+    desc:'Estabelece as situações em que as empresas se sujeitam à paralisação de serviços, máquinas ou equipamentos por risco grave e iminente ao trabalhador. Não é punição, é medida cautelar.',
+    highlights:[
+      'Embargo: paralisação total ou parcial do estabelecimento',
+      'Interdição: paralisação de máquina, equipamento ou setor',
+      'Auditor fiscal do trabalho pode agir de imediato',
+      'Trabalhador tem direito ao salário durante a paralisação',
+    ]
+  },
+  {
+    id:'NR-4', icon:'🏥', color:'#8B5CF6',
+    name:'NR-4 – SESMT',
+    update:'Agenda regulatória CTPP 2025 (revisão em andamento)',
+    badge:'🟡 Revisão 2025',
+    desc:'Define os Serviços Especializados em Engenharia de Segurança e em Medicina do Trabalho. A composição é determinada pelo número de empregados e grau de risco (1 a 4) da atividade econômica.',
+    highlights:[
+      'Composição pelo quadro no Anexo da norma',
+      'Grau de risco 1 a 4 conforme CNAE da empresa',
+      'Profissionais: Médico do Trabalho, Engenheiro de SST, Técnico de SST',
+      'Empresas com <50 empregados em grau 1/2: sem obrigação de SESMT',
+      'Revisão da norma prevista na agenda CTPP 2025',
+    ]
+  },
+  {
+    id:'NR-5', icon:'👥', color:'#22C55E',
+    name:'NR-5 – CIPA e de Assédio',
+    update:'Atualizada 2022 · Atribuições de assédio incluídas',
+    badge:'🟢 Vigente',
+    desc:'Regulamenta a Comissão Interna de Prevenção de Acidentes e de Assédio. Inclui agora explicitamente a prevenção e combate ao assédio moral e sexual no trabalho.',
+    highlights:[
+      'Nome atualizado: "e de Assédio" incluído oficialmente',
+      'Mandato de 1 ano com direito a uma reeleição',
+      'Mapa de riscos elaborado e atualizado pela CIPA',
+      'Combate ao assédio moral e sexual como atribuição formal',
+      'Integração com o PGR da NR-1',
+      'Agenda CTPP 2025: atualização de atribuições prevista',
+    ]
+  },
+  {
+    id:'NR-6', icon:'🦺', color:'#F59E0B',
+    name:'NR-6 – EPI',
+    update:'Portaria MTE nº 57/2025 (jan/2025) — proibição de compartilhamento de CA',
+    badge:'🔴 Atualizada',
+    desc:'Estabelece requisitos para fornecimento, uso, conservação e guarda dos EPIs. O CA (Certificado de Aprovação) emitido pelo MTE é obrigatório para todo EPI comercializado ou utilizado.',
+    highlights:[
+      'CA emitido pelo MTE após análise em laboratório credenciado',
+      'Proibido emprestar ou compartilhar CA entre fabricantes (Port. 57/2025)',
+      'Empregador: fornecer, treinar, fiscalizar e substituir EPI',
+      'Trabalhador: obrigado a usar, guardar e reportar defeitos',
+      'EPI sem CA não pode ser comercializado, importado ou utilizado',
+      'Higienização de EPI: responsabilidade definida em contrato',
+    ]
+  },
+  {
+    id:'NR-7', icon:'🩺', color:'#06B6D4',
+    name:'NR-7 – PCMSO',
+    update:'Atualizada 2021/2022 — exames pertinentes à saúde ocupacional',
+    badge:'🟢 Vigente',
+    desc:'Define o Programa de Controle Médico de Saúde Ocupacional. Coordenado por médico do trabalho, estabelece os exames médicos obrigatórios ao longo do vínculo empregatício.',
+    highlights:[
+      'Exames: admissional, periódico, retorno, mudança de função e demissional',
+      'Apenas exames pertinentes à saúde ocupacional são obrigatórios (2022)',
+      'PCMSO integrado ao PGR da NR-1',
+      'ASO — Atestado de Saúde Ocupacional emitido pelo médico responsável',
+      'Periodicidade do exame periódico definida pelo risco da atividade',
+    ]
+  },
+  {
+    id:'NR-8', icon:'🏢', color:'#8B9CB0',
+    name:'NR-8 – Edificações',
+    update:'Vigente — sem atualizações recentes',
+    badge:'🟢 Vigente',
+    desc:'Estabelece requisitos técnicos mínimos para garantir segurança nos locais de trabalho em edificações. Trata de pisos, paredes, tetos, escadas, saídas de emergência e rampas.',
+    highlights:[
+      'Piso: antiderrapante, resistente e sem irregularidades',
+      'Escadas e rampas: corrimão obrigatório',
+      'Saídas de emergência: desobstruídas e sinalizadas',
+      'Pé-direito mínimo: 3,0 m para locais de trabalho (com exceções)',
+      'Iluminação de emergência obrigatória nas saídas',
+    ]
+  },
+  {
+    id:'NR-9', icon:'🌫️', color:'#8B5CF6',
+    name:'NR-9 – Agentes Ambientais (PPRA)',
+    update:'Atualizada 2021 — integrada ao GRO/NR-1',
+    badge:'🟢 Vigente',
+    desc:'Estabelece a obrigatoriedade de identificação, avaliação e controle de agentes ambientais (físicos, químicos e biológicos) no ambiente de trabalho. Base para o LTCAT e para o PGR.',
+    highlights:[
+      'Riscos físicos: ruído, calor, frio, vibrações, radiações ionizantes/não-ionizantes',
+      'Riscos químicos: poeiras, névoas, fumos, gases, vapores',
+      'Riscos biológicos: vírus, bactérias, fungos, parasitas',
+      'Hierarquia de controle: Eliminação → EPC → Medidas adm. → EPI',
+      'Limites de tolerância definidos nos Anexos da NR-15',
+      'PPRA integrado ao PGR: documento único possível desde 2021',
+    ]
+  },
+  {
+    id:'NR-10', icon:'⚡', color:'#EF4444',
+    name:'NR-10 – Segurança em Eletricidade',
+    update:'Agenda regulatória CTPP 2025 (revisão geral prevista)',
+    badge:'🟡 Revisão 2025',
+    desc:'Estabelece requisitos mínimos para garantir a segurança dos trabalhadores em instalações e serviços em eletricidade. Exige treinamento, prontuário e procedimentos específicos.',
+    highlights:[
+      'Classificação: BT (até 1 kV), AT (1 kV–230 kV) e EAT (>230 kV)',
+      'Lockout/Tagout: desenergizar, bloquear, sinalizar e testar ausência de tensão',
+      'Prontuário de instalações elétricas obrigatório',
+      'Treinamento mínimo: 40h para BT; reciclagem bienal',
+      'Trabalho em AT: somente profissionais habilitados e autorizados',
+      'ZCA — Zona Controlada de Acesso para trabalho em proximidade a partes vivas',
+    ]
+  },
+  {
+    id:'NR-11', icon:'🚜', color:'#F59E0B',
+    name:'NR-11 – Transporte e Armazenagem',
+    update:'Revisão CTPP 2025 em andamento',
+    badge:'🟡 Revisão 2025',
+    desc:'Regula o transporte, movimentação, armazenagem e manuseio de materiais, incluindo empilhadeiras, guindastes, pontes rolantes e elevadores de materiais.',
+    highlights:[
+      'Operador de empilhadeira: treinamento teórico e prático obrigatório',
+      'Habilitação interna exigida para todos os operadores de equipamentos',
+      'Capacidade de carga visível e respeitada nos equipamentos',
+      'Guindastes e pontes rolantes: inspeção periódica obrigatória',
+      'Revisão geral da norma prevista na agenda CTPP 2025',
+    ]
+  },
+  {
+    id:'NR-12', icon:'⚙️', color:'#FF6B1A',
+    name:'NR-12 – Máquinas e Equipamentos',
+    update:'Portaria MTE nº 224/2024 · Máquinas usadas: jan/2025',
+    badge:'🔴 Atualizada',
+    desc:'Estabelece requisitos mínimos para prevenção de acidentes nas fases de projeto e utilização de máquinas. A partir de jan/2025, TODAS as máquinas usadas devem estar 100% adequadas à NR-12.',
+    highlights:[
+      'Máquinas usadas: 100% adequadas à NR-12 a partir de 02/jan/2025 (Port. 224/2024)',
+      'Intertravamento: impede acionamento com proteção aberta',
+      'Zona de perigo: qualquer região com risco ao trabalhador',
+      'Botão de emergência: obrigatório, acessível e sem trava de retenção',
+      'Glossário (Anexo IV) atualizado pela Port. 224/2024',
+      'Projeto deve considerar medidas de proteção desde a fase de concepção',
+    ]
+  },
+  {
+    id:'NR-13', icon:'🔩', color:'#EF4444',
+    name:'NR-13 – Caldeiras e Vasos de Pressão',
+    update:'Atualizada 2022 — EAD para operadores e novos prazos de inspeção',
+    badge:'🟢 Vigente',
+    desc:'Define requisitos de segurança para operação, manutenção e inspeção de caldeiras a vapor, vasos de pressão, tubulações e tanques metálicos de armazenamento.',
+    highlights:[
+      'Inspeção de segurança: períodos definidos conforme categoria do equipamento',
+      'PH — Profissional Habilitado responsável pela segurança',
+      'Operador de caldeira: treinamento permitido em EAD (atualização 2022)',
+      'PMTA — Pressão Máxima de Trabalho Admissível: obrigatória e visível',
+      'Prontuário do equipamento: documentação técnica obrigatória',
+      'Teste hidrostático periódico para verificação de integridade',
+    ]
+  },
+  {
+    id:'NR-15', icon:'☢️', color:'#EF4444',
+    name:'NR-15 – Insalubridade',
+    update:'Agenda CTPP 2025: Anexos de calor, biológicos e químicos em revisão',
+    badge:'🟡 Revisão 2025',
+    desc:'Define as atividades e operações insalubres e os limites de tolerância. Garante ao trabalhador exposto o adicional de insalubridade (10%, 20% ou 40% sobre o salário mínimo).',
+    highlights:[
+      'Grau mínimo 10%: agentes biológicos, poeiras alcalinas, frio',
+      'Grau médio 20%: ruído (85-115 dB), calor, umidade, produtos químicos',
+      'Grau máximo 40%: arsênio, asbesto, benzeno, chumbo, mercúrio',
+      'Laudo de Insalubridade elaborado por PH obrigatório',
+      'EPC eficaz elimina o adicional; EPI adequado pode eliminar em alguns casos',
+      'Revisão dos Anexos de calor, biológicos e químicos em 2025',
+    ]
+  },
+  {
+    id:'NR-16', icon:'💥', color:'#EF4444',
+    name:'NR-16 – Periculosidade',
+    update:'Agenda CTPP 2025 — atividades em motocicletas e abastecimento em revisão',
+    badge:'🟡 Revisão 2025',
+    desc:'Define as atividades perigosas que garantem ao trabalhador adicional de periculosidade de 30% sobre o salário base. Inclui explosivos, inflamáveis, eletricidade, radiações e motocicletas.',
+    highlights:[
+      'Adicional: 30% sobre o salário base (não incide sobre horas extras)',
+      'Explosivos, inflamáveis, energia elétrica, radiações ionizantes',
+      'Motociclistas em atividade profissional: adicional garantido',
+      'Laudo de Periculosidade elaborado por PH obrigatório',
+      'CTPP 2025: revisão para incluir abastecimento de aeronaves e motociclistas',
+    ]
+  },
+  {
+    id:'NR-17', icon:'🪑', color:'#06B6D4',
+    name:'NR-17 – Ergonomia',
+    update:'Atualizada 2021 — integração com NR-1 para riscos ergonômicos',
+    badge:'🟢 Vigente',
+    desc:'Estabelece parâmetros para adaptação das condições de trabalho às características psicofisiológicas dos trabalhadores: mobiliário, equipamentos, ambiente e organização do trabalho.',
+    highlights:[
+      'Posto informatizado: monitor na linha dos olhos, antebraços apoiados',
+      'Cadeira regulável com apoio lombar obrigatória',
+      'Pausas para recuperação periódicas obrigatórias (trabalho repetitivo)',
+      'Prevenção de LER/DORT — lesões por esforço repetitivo',
+      'Análise Ergonômica do Trabalho (AET) para avaliação de postos',
+      'Integração com NR-1: riscos ergonômicos no PGR desde 2021',
+    ]
+  },
+  {
+    id:'NR-18', icon:'🏗️', color:'#F59E0B',
+    name:'NR-18 – Construção Civil',
+    update:'Atualizada 2022',
+    badge:'🟢 Vigente',
+    desc:'Estabelece diretrizes de segurança nos processos, condições e meio ambiente de trabalho na construção civil. Inclui planejamento, instalações provisórias, proteções coletivas e EPIs.',
+    highlights:[
+      'PCMAT obrigatório em obras com ≥20 trabalhadores',
+      'Guarda-corpo obrigatório em alturas acima de 2,0 m',
+      'Andaimes: travamento, guarda-corpo e rodapé obrigatórios',
+      'Treinamento de integração antes de iniciar as atividades',
+      'Instalações sanitárias e de apoio dimensionadas por número de trabalhadores',
+    ]
+  },
+  {
+    id:'NR-20', icon:'🛢️', color:'#EF4444',
+    name:'NR-20 – Combustíveis Líquidos e Inflamáveis',
+    update:'Atualizada 2021 — nova estrutura e EAD',
+    badge:'🟢 Vigente',
+    desc:'Estabelece requisitos mínimos para gestão e gerenciamento da segurança e saúde dos trabalhadores que atuam nas indústrias de petróleo, gás natural, derivados, biocombustíveis e similares.',
+    highlights:[
+      'Classificação de áreas: zona 0, 1 e 2 (risco de atmosfera explosiva)',
+      'Treinamento permitido parcialmente em EAD (atualização 2021)',
+      'APR — Análise Preliminar de Riscos obrigatória antes das atividades',
+      'ATEX: equipamentos elétricos certificados para uso em áreas classificadas',
+      'CTPP 2025: revisão para incluir abastecimento de aeronaves',
+    ]
+  },
+  {
+    id:'NR-22', icon:'⛏️', color:'#8B5CF6',
+    name:'NR-22 – Mineração',
+    update:'Portaria MTE nº 225/2024 — nova redação completa',
+    badge:'🔴 Atualizada',
+    desc:'Regulamenta as condições de segurança e saúde no trabalho em atividades de mineração. Passou por revisão abrangente com nova redação em 2024.',
+    highlights:[
+      'Nova redação completa aprovada pela Portaria nº 225/2024',
+      'CIPAMIN: novas atribuições adicionadas em 2023',
+      'Novo Anexo I de cabos de aço para mineração (2024)',
+      'PGR específico para mineração integrado ao GRO da NR-1',
+      'Gerente Técnico responsável pela segurança das operações',
+    ]
+  },
+  {
+    id:'NR-23', icon:'🔥', color:'#EF4444',
+    name:'NR-23 – Proteção Contra Incêndios',
+    update:'Vigente — delega para legislações estaduais e normas técnicas',
+    badge:'🟢 Vigente',
+    desc:'Determina que todos os empregadores adotem medidas de prevenção de incêndios em conformidade com a legislação estadual e normas técnicas aplicáveis. Norma enxuta que remete às regras do Corpo de Bombeiros.',
+    highlights:[
+      'Classes de incêndio: A (sólidos), B (líquidos/gases), C (elétrico), D (metais)',
+      'Extintores: água (A), espuma (A/B), CO₂ (B/C), pó químico (B/C)',
+      'Plano de Emergência e brigada de incêndio recomendados',
+      'Normas estaduais do Corpo de Bombeiros complementam a NR-23',
+      'Sinalização de saídas de emergência e rotas de fuga obrigatória',
+    ]
+  },
+  {
+    id:'NR-24', icon:'🚻', color:'#06B6D4',
+    name:'NR-24 – Condições Sanitárias',
+    update:'Agenda CTPP 2025 — uso de contêineres como área de vivência em revisão',
+    badge:'🟡 Revisão 2025',
+    desc:'Estabelece as condições mínimas de higiene e conforto nos locais de trabalho: instalações sanitárias, vestiários, refeitórios, cozinhas e alojamentos.',
+    highlights:[
+      'Sanitários: 1 vaso para cada 20 trabalhadores (homens e mulheres separados)',
+      'Refeitório obrigatório para refeições no local de trabalho',
+      'Vestiários com armários individuais para troca de roupa',
+      'Água potável: fornecimento obrigatório e em quantidade suficiente',
+      'CTPP 2025: revisão para normatizar uso de contêineres como área de vivência',
+    ]
+  },
+  {
+    id:'NR-25', icon:'♻️', color:'#22C55E',
+    name:'NR-25 – Resíduos Industriais',
+    update:'Vigente — sem atualizações recentes',
+    badge:'🟢 Vigente',
+    desc:'Define medidas preventivas quanto aos resíduos industriais e seus destinos finais, visando proteger a saúde dos trabalhadores e o meio ambiente.',
+    highlights:[
+      'Resíduos sólidos, líquidos e gasosos: descarte conforme norma',
+      'Proibido deixar resíduos acumulados sem tratamento',
+      'Resíduos perigosos: tratamento e destinação específicos',
+      'Integração com legislação ambiental (PNRS — Lei nº 12.305/2010)',
+    ]
+  },
+  {
+    id:'NR-26', icon:'⚗️', color:'#8B5CF6',
+    name:'NR-26 – Sinalização de Segurança',
+    update:'Atualizada para incluir GHS (rotulagem química)',
+    badge:'🟢 Vigente',
+    desc:'Define as cores e sistemas de sinalização a serem usados nos estabelecimentos de trabalho. Inclui rotulagem GHS para produtos químicos perigosos.',
+    highlights:[
+      'GHS obrigatório: pictogramas, palavra de advertência e frases de risco',
+      'Cores padrão: vermelho (proibição), amarelo (atenção), verde (segurança)',
+      'FDS — Ficha de Dados de Segurança obrigatória para produtos químicos',
+      'Tubulações: cores de identificação conforme padrão da norma',
+      'Rótulos de produtos químicos em língua portuguesa',
+    ]
+  },
+  {
+    id:'NR-28', icon:'👮', color:'#8B9CB0',
+    name:'NR-28 – Fiscalização e Penalidades',
+    update:'Vigente — sem atualizações recentes',
+    badge:'🟢 Vigente',
+    desc:'Determina os critérios adotados nas fiscalizações de segurança do trabalho quanto à aplicação de multas e o valor das autuações pelo descumprimento das NRs.',
+    highlights:[
+      'Autuações: valores graduados conforme gravidade da infração',
+      'Reincidência dobra o valor da multa',
+      'Embargo e interdição não excluem a multa pela infração',
+      'Autuações registradas no Cadastro Nacional de Empresas Autuadas',
+    ]
+  },
+  {
+    id:'NR-29', icon:'⚓', color:'#06B6D4',
+    name:'NR-29 – Trabalho Portuário',
+    update:'Vigente — sem atualizações recentes',
+    badge:'🟢 Vigente',
+    desc:'Regula a proteção obrigatória contra acidentes e doenças profissionais, os primeiros socorros e as melhores condições possíveis de segurança e saúde aos trabalhadores portuários avulsos e portuários com vínculo.',
+    highlights:[
+      'OGMO — Órgão Gestor de Mão de Obra responsável pela gestão',
+      'Treinamento obrigatório para trabalho em porão, convés e cais',
+      'EPI específico para movimentação de cargas portuárias',
+      'Brigada de primeiros socorros exigida nos portos',
+    ]
+  },
+  {
+    id:'NR-30', icon:'🚢', color:'#06B6D4',
+    name:'NR-30 – Trabalho Aquaviário',
+    update:'Atualizada 2021',
+    badge:'🟢 Vigente',
+    desc:'Regula a proteção e as condições de segurança e saúde dos trabalhadores aquaviários a bordo de embarcações mercantes e de apoio portuário.',
+    highlights:[
+      'Aplica-se a embarcações comerciais, de apoio marítimo e fluvial',
+      'Jornada especial para trabalho embarcado',
+      'EPI marítimo: colete salva-vidas, imersão e coletes térmicos',
+      'Treinamento de abandono de embarcação obrigatório',
+    ]
+  },
+  {
+    id:'NR-31', icon:'🌾', color:'#22C55E',
+    name:'NR-31 – Trabalho Rural',
+    update:'Atualizada 2021/2024 — direito de recusa incluído',
+    badge:'🟢 Vigente',
+    desc:'Estabelece requisitos de segurança e saúde no trabalho na agricultura, pecuária, silvicultura, exploração florestal e aquicultura. Inclui CIPATR e PGR adaptado ao rural.',
+    highlights:[
+      'CIPATR: Comissão Interna de Prevenção de Acidentes do Trabalho Rural',
+      'PGR adaptado às condições do trabalho rural (2021)',
+      'Direito de recusa incluído em 2024',
+      'Proteção contra calor, agrotóxicos, animais peçonhentos e máquinas',
+      'Trabalho em tempo quente: pausas e hidratação obrigatórias',
+    ]
+  },
+  {
+    id:'NR-32', icon:'🏨', color:'#EF4444',
+    name:'NR-32 – Saúde e Serviços de Saúde',
+    update:'Vigente — aplicação consolidada',
+    badge:'🟢 Vigente',
+    desc:'Define diretrizes de proteção à segurança e saúde dos trabalhadores de serviços de saúde e de promoção e assistência à saúde. Cobre hospitais, clínicas, laboratórios e congêneres.',
+    highlights:[
+      'Riscos biológicos: vacinação obrigatória conforme exposição',
+      'RSS — Resíduos de Serviços de Saúde: descarte conforme RDC 222/2018',
+      'EPI: luvas, máscara N95, óculos de proteção e avental para procedimentos',
+      'Exposição a radiação ionizante: monitoramento individual obrigatório',
+      'PPRA/PGR específico para ambiente hospitalar',
+    ]
+  },
+  {
+    id:'NR-33', icon:'🕳️', color:'#EF4444',
+    name:'NR-33 – Espaços Confinados',
+    update:'Atualizada 2020',
+    badge:'🟢 Vigente',
+    desc:'Estabelece requisitos mínimos para identificação de espaços confinados e controle dos riscos existentes, garantindo a segurança dos trabalhadores que precisam entrar nesses ambientes.',
+    highlights:[
+      'PET (Permissão de Entrada e Trabalho) obrigatória antes de cada entrada',
+      'Oxigênio mínimo para entrada: 19,5% de volume',
+      'Três funções obrigatórias: Supervisor, Vigia e Trabalhador Autorizado',
+      'Monitoramento contínuo da atmosfera durante a execução do trabalho',
+      'Plano de salvamento e resgate obrigatório com equipe treinada',
+      'Espaço confinado: sem destinação contínua a ocupação humana',
+    ]
+  },
+  {
+    id:'NR-34', icon:'⚙️', color:'#8B5CF6',
+    name:'NR-34 – Construção Naval',
+    update:'Vigente — sem atualizações recentes',
+    badge:'🟢 Vigente',
+    desc:'Estabelece requisitos mínimos de segurança e saúde para o trabalho na indústria de construção e reparação naval. Abrange empresas que constroem, reformam ou desmontam embarcações.',
+    highlights:[
+      'Trabalho em altura, espaços confinados e eletricidade cobertos por NRs específicas',
+      'PCNAT — Plano de Condições e Meio Ambiente de Trabalho Naval',
+      'EPI: capacete, cinto paraquedista, luvas anti-corte e proteção auditiva',
+      'Acesso a plataformas e andaimes marítimos com requisitos específicos',
+    ]
+  },
+  {
+    id:'NR-35', icon:'🧗', color:'#22C55E',
+    name:'NR-35 – Trabalho em Altura',
+    update:'Vigente 2012 — aplicação consolidada',
+    badge:'🟢 Vigente',
+    desc:'Estabelece requisitos mínimos e medidas de proteção para o trabalho em altura, com risco de queda de pessoas ou materiais a partir de 2,0 m acima do nível de referência.',
+    highlights:[
+      'Obrigatório a partir de 2,0 m de diferença de nível',
+      'Treinamento mínimo: 8 horas (teórico e prático); reciclagem a cada 2 anos',
+      'Cinto de segurança tipo paraquedista obrigatório',
+      'Ponto de ancoragem: mínimo 15 kN (≈1.500 kgf) por trabalhador',
+      'APR — Análise de Risco obrigatória antes de cada tarefa',
+      'Sistema de resgate: planejado e disponível durante toda a execução',
+    ]
+  },
+  {
+    id:'NR-36', icon:'🥩', color:'#F59E0B',
+    name:'NR-36 – Frigoríficos e Abate',
+    update:'Nova redação em vigor desde 30/set/2024',
+    badge:'🔴 Atualizada',
+    desc:'Estabelece requisitos mínimos de segurança e saúde para trabalhadores em atividades de abate e processamento de carnes e derivados. Nova redação completa entrou em vigor em setembro de 2024.',
+    highlights:[
+      'Nova redação completa vigente desde 30/set/2024',
+      'Frio intenso: roupas térmicas e pausas de recuperação obrigatórias',
+      'Movimentos repetitivos: pausas de recuperação por turno exigidas',
+      'EPI específico: luvas anticorte, aventais e botas impermeáveis',
+      'PGR específico para o setor de frigoríficos obrigatório',
+      'Programa de Saúde e Prevenção de LER/DORT para todos os trabalhadores',
+    ]
+  },
+  {
+    id:'NR-37', icon:'🛢️', color:'#8B5CF6',
+    name:'NR-37 – Plataformas de Petróleo',
+    update:'Atualizada 2022 — nova redação',
+    badge:'🟢 Vigente',
+    desc:'Estabelece requisitos mínimos de segurança, saúde e condições de vivência a bordo de plataformas de petróleo e gás em operação nas Águas Jurisdicionais Brasileiras (AJB).',
+    highlights:[
+      'Jornada embarcada: 14 dias de trabalho e 14 dias de descanso (padrão)',
+      'CGASP — Comissão de Gestão de Saúde e Segurança na Plataforma',
+      'Treinamento de abandono de plataforma obrigatório',
+      'EPI marítimo e resistente a hidrocarbonetos',
+      'Subitens atualizados em jan/2022 e fev/2022 (nova redação)',
+    ]
+  },
+  {
+    id:'NR-38', icon:'🗑️', color:'#06B6D4',
+    name:'NR-38 – Limpeza Urbana e Resíduos',
+    update:'Portaria MTE nº 779/2025 (mai/2025) — flexibilização de calçados',
+    badge:'🔴 Atualizada',
+    desc:'Norma mais recente do conjunto (criada dez/2022, vigência plena jan/2024). Estabelece requisitos de SST para trabalhadores de limpeza urbana e manejo de resíduos sólidos.',
+    highlights:[
+      'Vigência plena desde janeiro de 2024',
+      'Portaria 779/2025: flexibilização temporária do tipo de calçado exigido',
+      'EPIs específicos: luvas resistentes a corte, óculos e botas impermeáveis',
+      'Treinamento periódico obrigatório para todos os trabalhadores',
+      'Veículos de coleta: proteções e dispositivos de segurança obrigatórios',
+      'Norma criada para proteger garis, catadores e trabalhadores de coleta seletiva',
+    ]
+  },
+];
+
+const badgeData=[
+  {id:'primeiro-quiz',icon:'🏅',name:'Primeiro Passo',desc:'Completou o 1º quiz'},
+  {id:'sequencia',icon:'🔥',name:'Em Chamas',desc:'Sequência de 5 dias'},
+  {id:'nr35-master',icon:'🦺',name:'Mestre NR-35',desc:'100% em questões NR-35'},
+  {id:'nr12-pro',icon:'⚙️',name:'Pro NR-12',desc:'Dominou segurança em máquinas'},
+  {id:'zero-acid',icon:'🛡️',name:'Zero Acidentes',desc:'Sem erros em quiz completo'},
+  {id:'vigilante',icon:'👁️',name:'Vigilante',desc:'Completou 15+ quizzes'},
+];
+
+const AVATARS=['👷','🧑‍🔧','👩‍🔬','🧑‍💼','👩‍🏭','🧑‍🚒'];
+const SECTORS=['Manutenção','Logística','Operação','Qualidade','Segurança','Engenharia','Administração'];
+const LEADERBOARD_BASE=[
+  {name:'Carlos M.',sector:'Manutenção',xp:1250,you:false},
+  {name:'Ana P.',sector:'Qualidade',xp:1100,you:false},
+  {name:'Roberto S.',sector:'Logística',xp:290,you:false},
+  {name:'Fernanda L.',sector:'Operação',xp:210,you:false},
+  {name:'Diego R.',sector:'Manutenção',xp:180,you:false},
+];
+
+// ================================================================
+//  MODO: FIREBASE (online) ou OFFLINE (localStorage)
+//  O app funciona em AMBOS os modos automaticamente.
+//  - Arquivo local (celular sem servidor): usa localStorage
+//  - Hospedado com Firebase configurado: usa Firebase
+// ================================================================
+let fbApp, fbAuth, fbDb;
+let USE_OFFLINE = false; // será definido no boot
+
+// ── LocalStorage helpers (modo offline) ──
+const LS_USERS  = 'sc_users_v2';
+const LS_SESS   = 'sc_session_v2';
+
+function lsGetUsers()  { try{ return JSON.parse(localStorage.getItem(LS_USERS)||'{}'); }catch(e){ return {}; } }
+function lsSaveUsers(u){ localStorage.setItem(LS_USERS, JSON.stringify(u)); }
+function lsGetSession(){ return localStorage.getItem(LS_SESS)||null; }
+function lsSetSession(email){ if(email) localStorage.setItem(LS_SESS,email); else localStorage.removeItem(LS_SESS); }
+
+function lsLoadUser(email){
+  const users = lsGetUsers();
+  return users[email] ? { ...users[email] } : null;
+}
+function lsSaveUser(email, data){
+  const users = lsGetUsers();
+  const { createdAt, updatedAt, ...clean } = data;
+  users[email] = { ...clean, password: data.password };
+  lsSaveUsers(users);
+}
+
+function initFirebase(){
+  try {
+    if(window.FIREBASE_LOAD_ERROR || typeof firebase === 'undefined'){
+      USE_OFFLINE = true;
+      console.info('Modo offline ativado (Firebase não disponível)');
+      return false;
+    }
+    if(!firebase.apps.length){
+      fbApp = firebase.initializeApp(FIREBASE_CONFIG);
+    } else {
+      fbApp = firebase.apps[0];
+    }
+    fbAuth = firebase.auth();
+    fbDb   = firebase.firestore();
+    window.FIREBASE_READY = true;
+    return true;
+  } catch(e) {
+    USE_OFFLINE = true;
+    console.warn('Firebase init error — modo offline:', e.message);
+    return false;
+  }
+}
+
+// ================================================================
+//  APP STATE
+// ================================================================
+let currentUser = null;  // Firebase Auth user
+let userData    = null;  // Firestore document data
+
+let ui = {
+  view: 'splash',   // splash | setup | auth | app
+  screen: 'home',
+  authTab: 'login',
+  quizActive: false,
+  currentQ: 0,
+  selectedAnswer: null,
+  answered: false,
+  quizScore: 0,
+  activeQuestions: [],
+  formErrors: {},
+  loading: false,
+  selectedAvatar: 0,
+  rankChanged: false,
+  editProfileOpen: false,
+  openNR: null,
+  libraryFilter: 'todos',
+  librarySearch: '',
+  editPhotoPreview: null,
+  savingProfile: false,
+  openVideoId: null,
+  openVideoTitle: null,
+  videoFilter: 'Todos',
+  shopCategory: 'Todos',
+  cartOpen: false,
+  cart: {},          // { productId: qty }
+  openProductId: null,
+  // Firebase config form
+  cfgApiKey:'', cfgAuthDomain:'', cfgProjectId:'', cfgStorageBucket:'', cfgMessagingSenderId:'', cfgAppId:'',
+};
+
+// ================================================================
+//  DAILY QUIZ CONTROL
+// ================================================================
+function todayKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function canPlayToday(){
+  if(!userData) return false;
+  return userData.lastQuizDate !== todayKey();
+}
+
+function secondsUntilMidnight(){
+  const now  = new Date();
+  const next = new Date(now);
+  next.setHours(24, 0, 0, 0);
+  return Math.floor((next - now) / 1000);
+}
+
+function formatCountdown(secs){
+  const h = String(Math.floor(secs / 3600)).padStart(2,'0');
+  const m = String(Math.floor((secs % 3600) / 60)).padStart(2,'0');
+  const s = String(secs % 60).padStart(2,'0');
+  return `${h}:${m}:${s}`;
+}
+
+// ================================================================
+//  HELPERS
+// ================================================================
+const shuffle = a => [...a].sort(()=>Math.random()-.5);
+const $ = id => document.getElementById(id);
+const getLevelTitle = lvl => ['Aprendiz','Auxiliar','Técnico','Inspetor','Especialista','Mestre em SST'][Math.min(lvl-1,5)];
+
+function showToast(msg, type=''){
+  const t = $('toast');
+  t.className = 'toast' + (type ? ' '+type : '');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── XP / NÍVEL ─────────────────────────────────────────────────
+// totalXp   → acumulado para sempre (nunca zera no level-up)
+// monthlyXp → XP do mês corrente; zera na virada do mês
+// level     → derivado de totalXp; nunca cai
+// Threshold do nível N = 200 × 1.4^(N-1)
+// ───────────────────────────────────────────────────────────────
+function xpThreshold(level){ return Math.round(200 * Math.pow(1.4, level - 1)); }
+
+function computeLevel(totalXp){
+  let lv = 1, base = 0;
+  while(true){
+    const needed = xpThreshold(lv);
+    if(base + needed > totalXp) break;
+    base += needed; lv++;
+  }
+  return { level: lv, xpIntoLevel: totalXp - base, xpToNext: xpThreshold(lv) };
+}
+
+function currentMonthKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+}
+
+// Compatibilidade com contas antigas que usavam xp/xpToNext
+function migrateUserData(data){
+  if(data.totalXp === undefined){
+    data.totalXp   = data.xp || 0;
+    data.monthlyXp = data.xp || 0;
+    data.monthKey  = currentMonthKey();
+    delete data.xp;
+    delete data.xpToNext;
+  }
+  if(data.monthlyXp === undefined) data.monthlyXp = 0;
+  if(data.monthKey  === undefined) data.monthKey  = currentMonthKey();
+  return data;
+}
+
+// Checa virada de mês — zera monthlyXp se necessário
+function checkMonthReset(data){
+  const key = currentMonthKey();
+  if(data.monthKey !== key){
+    const prevKey = data.monthKey;
+    data.monthlyXp = 0;
+    data.monthKey  = key;
+    return prevKey; // retorna mês anterior para aviso
+  }
+  return null;
+}
+
+// Ranking usa monthlyXp para competição mensal
+function getRankPos(){
+  if(!userData) return '-';
+  const me = {xp: userData.monthlyXp, you: true};
+  return [...LEADERBOARD_BASE, me].sort((a,b)=>b.xp-a.xp).findIndex(p=>p.you)+1;
+}
+
+function newUserData(name, sector, avatar){
+  return {
+    name, sector, avatar,
+    totalXp: 0,
+    monthlyXp: 0,
+    monthKey: currentMonthKey(),
+    level: 1,
+    streak: 0,
+    quizDone:0, totalCorrect:0, totalAnswered:0,
+    quizHistory:[], rankChanged:false,
+    lastQuizDate: null,
+    badges:{ 'zero-acid':false,'nr35-master':false,'nr12-pro':false,'primeiro-quiz':false,'sequencia':false,'vigilante':false },
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+// ================================================================
+//  DATA LAYER — Firebase (online) ou localStorage (offline)
+// ================================================================
+async function loadUserData(uid){
+  let data;
+  if(USE_OFFLINE){
+    // uid is email in offline mode
+    data = lsLoadUser(uid);
+  } else {
+    try {
+      const ref = fbDb.collection('users').doc(uid);
+      const snap = await ref.get();
+      if(!snap.exists) return null;
+      data = snap.data();
+    } catch(e){ console.warn('Firestore read error:', e); data = null; }
+  }
+  if(!data) return null;
+  data = migrateUserData(data);
+  const prevMonth = checkMonthReset(data);
+  if(prevMonth){
+    await saveUserData(uid, data);
+    showToast(`🗓️ Novo mês! XP mensal zerado. Nível ${data.level} preservado!`, 'success');
+  }
+  return data;
+}
+
+async function saveUserData(uid, data){
+  if(USE_OFFLINE){
+    lsSaveUser(uid, data);
+    return;
+  }
+  try {
+    const ref = fbDb.collection('users').doc(uid);
+    await ref.set({ ...data, updatedAt: new Date().toISOString() }, { merge: true });
+  } catch(e){ console.warn('Firestore write error:', e); }
+}
+
+// ================================================================
+//  AUTH ACTIONS
+// ================================================================
+async function doRegister(){
+  const name    = ($('r-name')||{}).value?.trim()||'';
+  const email   = ($('r-email')||{}).value?.trim()||'';
+  const sector  = ($('r-sector')||{}).value||'';
+  const pass    = ($('r-pass')||{}).value||'';
+  const pass2   = ($('r-pass2')||{}).value||'';
+  const errs    = {};
+  if(name.length<2)     errs.name   = 'Nome deve ter pelo menos 2 caracteres.';
+  if(!email.includes('@')) errs.email = 'E-mail inválido.';
+  if(pass.length<6)     errs.pass   = 'Senha deve ter pelo menos 6 caracteres.';
+  if(pass !== pass2)    errs.pass2  = 'As senhas não coincidem.';
+  if(!sector)           errs.sector = 'Selecione seu setor.';
+  if(Object.keys(errs).length){ ui.formErrors=errs; render(); return; }
+
+  ui.loading = true; render();
+
+  if(USE_OFFLINE){
+    // Offline: use email as uid, store in localStorage
+    const users = lsGetUsers();
+    if(users[email]){ ui.loading=false; ui.formErrors={email:'E-mail já cadastrado.'}; render(); return; }
+    const avatar = AVATARS[ui.selectedAvatar];
+    const data   = newUserData(name, sector, avatar);
+    data.password = btoa(pass);
+    lsSaveUser(email, data);
+    lsSetSession(email);
+    currentUser = { uid: email, email };
+    userData = lsLoadUser(email);
+    ui.loading=false; ui.view='app'; ui.screen='home'; ui.formErrors={};
+    render();
+    showToast(`🎉 Conta criada! Bem-vindo(a), ${userData.name.split(' ')[0]}!`, 'success');
+    return;
+  }
+
+  try {
+    const cred = await fbAuth.createUserWithEmailAndPassword(email, pass);
+    const avatar = AVATARS[ui.selectedAvatar];
+    const data   = newUserData(name, sector, avatar);
+    await saveUserData(cred.user.uid, data);
+    // onAuthStateChanged handles the rest
+  } catch(e){
+    ui.loading = false;
+    const msg = e.code==='auth/email-already-in-use' ? 'E-mail já cadastrado.' : e.message;
+    ui.formErrors = { email: msg };
+    render();
+  }
+}
+
+async function doLogin(){
+  const email = ($('f-email')||{}).value?.trim()||'';
+  const pass  = ($('f-pass')||{}).value||'';
+  const errs  = {};
+  if(!email.includes('@')) errs.email = 'E-mail inválido.';
+  if(pass.length<6)       errs.pass  = 'Senha deve ter pelo menos 6 caracteres.';
+  if(Object.keys(errs).length){ ui.formErrors=errs; render(); return; }
+
+  ui.loading = true; render();
+
+  if(USE_OFFLINE){
+    const users = lsGetUsers();
+    const user  = users[email];
+    if(!user){
+      ui.loading=false; ui.formErrors={email:'E-mail não cadastrado.'}; render(); return;
+    }
+    if(user.password !== btoa(pass)){
+      ui.loading=false; ui.formErrors={pass:'E-mail ou senha incorretos.'}; render(); return;
+    }
+    lsSetSession(email);
+    currentUser = { uid: email, email };
+    userData    = await loadUserData(email);
+    ui.loading=false; ui.view='app'; ui.screen='home'; ui.formErrors={};
+    render();
+    showToast(`👋 Bem-vindo, ${userData.name.split(' ')[0]}!`, 'success');
+    return;
+  }
+
+  try {
+    await fbAuth.signInWithEmailAndPassword(email, pass);
+    // onAuthStateChanged handles transition
+  } catch(e){
+    ui.loading = false;
+    const msg = e.code==='auth/invalid-credential'||e.code==='auth/wrong-password' ? 'E-mail ou senha incorretos.'
+              : e.code==='auth/user-not-found' ? 'E-mail não cadastrado.'
+              : e.message;
+    ui.formErrors = { pass: msg };
+    render();
+  }
+}
+
+async function doLogout(){
+  if(!USE_OFFLINE){
+    try{ await fbAuth.signOut(); }catch(e){}
+  } else {
+    lsSetSession(null);
+  }
+  currentUser = null; userData = null;
+  ui = { ...ui, view:'auth', screen:'home', authTab:'login', quizActive:false, quizScore:0, formErrors:{}, loading:false };
+  render();
+  showToast('Até logo! 👋');
+}
+
+// ================================================================
+//  FIREBASE AUTH LISTENER
+// ================================================================
+function setupAuthListener(){
+  if(USE_OFFLINE){
+    // Offline: check localStorage session
+    const email = lsGetSession();
+    if(email){
+      loadUserData(email).then(data => {
+        if(data){
+          currentUser = { uid: email, email };
+          userData    = data;
+          ui.loading  = false;
+          ui.view     = 'app'; ui.screen = 'home';
+          render();
+          showToast(`👋 Bem-vindo, ${userData.name.split(' ')[0]}!`, 'success');
+        } else {
+          lsSetSession(null);
+          ui.loading = false; ui.view = 'auth'; render();
+        }
+      });
+    } else {
+      ui.loading = false; ui.view = 'auth'; render();
+    }
+    return;
+  }
+  fbAuth.onAuthStateChanged(async user => {
+    if(user){
+      currentUser = user;
+      userData    = await loadUserData(user.uid);
+      if(!userData){
+        userData = newUserData(user.email.split('@')[0], 'Operação', '👷');
+        await saveUserData(user.uid, userData);
+      }
+      ui.loading = false;
+      ui.view = 'app'; ui.screen = 'home';
+      render();
+      showToast(`👋 Bem-vindo, ${userData.name.split(' ')[0]}!`, 'success');
+    } else {
+      if(ui.view !== 'setup'){ ui.view = 'auth'; ui.loading = false; render(); }
+    }
+  });
+}
+
+// ================================================================
+//  SETUP SCREEN (quando credenciais não estão preenchidas)
+// ================================================================
+function setupScreen(){
+  return `
+  <div class="auth-screen active fade-in" style="padding:24px 20px;max-width:520px;">
+    <div class="auth-logo-wrap">
+      <div class="auth-logo">🦺</div>
+      <div class="auth-title">Safety<span>Wise</span></div>
+      <div class="auth-subtitle">Configuração do Firebase</div>
+    </div>
+    <div class="config-banner pop-in">
+      <h3>🔥 Configure seu projeto Firebase</h3>
+      <p>Para usar login e persistência na nuvem, você precisa de um projeto Firebase gratuito. Siga os passos:</p>
+      <ol>
+        <li>Acesse <a href="https://console.firebase.google.com" target="_blank">console.firebase.google.com</a></li>
+        <li>Clique em <strong>"Criar projeto"</strong> e siga as instruções</li>
+        <li>Vá em <strong>Authentication → Método de login → E-mail/Senha</strong> e ative</li>
+        <li>Vá em <strong>Firestore Database → Criar banco de dados</strong> (modo teste)</li>
+        <li>Vá em <strong>Configurações do projeto ⚙️ → Seus apps → Web → Registrar app</strong></li>
+        <li>Copie o <code>firebaseConfig</code> e cole os valores abaixo</li>
+      </ol>
+      <div style="margin-top:14px;">
+        <div class="field-wrap"><label class="field-label">API Key</label><input id="cfg-apiKey" class="config-input" placeholder="AIzaSy..." value="${ui.cfgApiKey}"/></div>
+        <div class="field-wrap"><label class="field-label">Auth Domain</label><input id="cfg-authDomain" class="config-input" placeholder="projeto.firebaseapp.com" value="${ui.cfgAuthDomain}"/></div>
+        <div class="field-wrap"><label class="field-label">Project ID</label><input id="cfg-projectId" class="config-input" placeholder="meu-projeto" value="${ui.cfgProjectId}"/></div>
+        <div class="field-wrap"><label class="field-label">Storage Bucket</label><input id="cfg-storageBucket" class="config-input" placeholder="meu-projeto.appspot.com" value="${ui.cfgStorageBucket}"/></div>
+        <div class="field-wrap"><label class="field-label">Messaging Sender ID</label><input id="cfg-msgSenderId" class="config-input" placeholder="123456789" value="${ui.cfgMessagingSenderId}"/></div>
+        <div class="field-wrap"><label class="field-label">App ID</label><input id="cfg-appId" class="config-input" placeholder="1:123:web:abc..." value="${ui.cfgAppId}"/></div>
+        <button class="btn-primary" id="btn-apply-config" style="margin-top:4px;">
+          ${ui.loading?'<span class="spinner"></span>Conectando...':'🔥 Conectar ao Firebase'}
+        </button>
+      </div>
+    </div>
+    <div style="margin-top:12px;padding:14px;background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.25);border-radius:12px;">
+      <div style="font-weight:700;font-size:14px;color:var(--green);margin-bottom:6px;">📱 Usar sem Firebase (modo offline)</div>
+      <div style="font-size:12px;color:var(--gray-light);line-height:1.5;margin-bottom:10px;">Se não tiver um projeto Firebase, use o modo offline. Os dados ficam salvos localmente no celular.</div>
+      <button class="btn-primary" id="btn-use-offline" style="margin-top:0;background:linear-gradient(135deg,#22C55E,#16A34A);box-shadow:0 4px 16px rgba(34,197,94,.3);">
+        📱 Usar modo offline
+      </button>
+    </div>
+    <p style="text-align:center;font-size:11px;color:var(--gray);margin-top:12px;">Com Firebase: dados sincronizados na nuvem entre dispositivos.</p>
+  </div>`;
+}
+
+// ================================================================
+//  RENDER
+// ================================================================
+function render(){
+  const r = $('root');
+  if(ui.view === 'splash') {
+    r.innerHTML = splashView();
+  } else if(ui.view === 'setup') {
+    r.innerHTML = `<div style="position:relative;z-index:1;">${setupScreen()}</div>`;
+  } else if(ui.view === 'auth') {
+    r.innerHTML = `<div style="position:relative;z-index:1;">${authView()}</div>`;
+  } else {
+    r.innerHTML = `<div class="app">${topBar()}${homeScreen()}${quizScreen()}${rankingScreen()}${conquestScreen()}${libraryScreen()}${videosScreen()}${shopScreen()}${profileScreen()}${navBar()}</div>`;
+  }
+  bindEvents();
+}
+
+// ── SPLASH ──
+function splashView(){
+  return `<div class="splash fade-in">
+    <div style="width:90px;height:90px;background:linear-gradient(135deg,var(--orange),#FF3D00);border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:46px;margin-bottom:20px;box-shadow:0 0 40px var(--orange-glow);">🦺</div>
+    <div style="font-family:'Rajdhani',sans-serif;font-size:32px;font-weight:700;margin-bottom:6px;">Safety<span style="color:var(--orange);">Wise</span></div>
+    <div style="font-size:14px;color:var(--gray);margin-bottom:30px;">Carregando...</div>
+    <div style="width:40px;height:40px;border:3px solid rgba(255,107,26,.3);border-top-color:var(--orange);border-radius:50%;animation:spin .8s linear infinite;"></div>
+  </div>`;
+}
+
+// ── AUTH ──
+function authView(){
+  return `<div class="auth-screen active fade-in">
+    <div class="auth-logo-wrap">
+      <div class="auth-logo">🦺</div>
+      <div class="auth-title">Safety<span>Wise</span></div>
+      <div class="auth-subtitle">Treinamento de SST Gamificado</div>
+    </div>
+    <div class="firebase-badge" style="margin:0 auto 14px;">${USE_OFFLINE ? '📱 Modo Offline (dados locais)' : '🔥 Powered by Firebase'}</div>
+    <div class="auth-card pop-in">
+      <div class="auth-tabs">
+        <button class="auth-tab ${ui.authTab==='login'?'active':''}" id="tab-login">Entrar</button>
+        <button class="auth-tab ${ui.authTab==='register'?'active':''}" id="tab-register">Cadastrar</button>
+      </div>
+      ${ui.authTab==='login' ? loginForm() : registerForm()}
+    </div>
+    <div style="text-align:center;font-size:11px;color:var(--gray);">🔒 Dados salvos com segurança no Firebase</div>
+  </div>`;
+}
+
+function loginForm(){
+  const e = ui.formErrors;
+  return `
+  <div class="field-wrap">
+    <label class="field-label">E-mail</label>
+    <input id="f-email" class="field-input ${e.email?'error':''}" type="email" placeholder="seu@email.com" autocomplete="email"/>
+    ${e.email?`<div class="field-error">⚠ ${e.email}</div>`:''}
+  </div>
+  <div class="field-wrap">
+    <label class="field-label">Senha</label>
+    <input id="f-pass" class="field-input ${e.pass?'error':''}" type="password" placeholder="••••••••" autocomplete="current-password"/>
+    ${e.pass?`<div class="field-error">⚠ ${e.pass}</div>`:''}
+  </div>
+  <button class="btn-primary" id="btn-login" ${ui.loading?'disabled':''}>
+    ${ui.loading?'<span class="spinner"></span>Entrando...':'Entrar na plataforma →'}
+  </button>
+  <div class="auth-divider">ou</div>
+  <div style="text-align:center;font-size:13px;color:var(--gray);">
+    Não tem conta? <button id="goto-register" style="background:none;border:none;color:var(--orange);cursor:pointer;font-weight:700;font-family:'Nunito',sans-serif;font-size:13px;">Cadastre-se grátis</button>
+  </div>`;
+}
+
+function registerForm(){
+  const e = ui.formErrors;
+  return `
+  <div class="field-wrap">
+    <label class="field-label">Nome completo</label>
+    <input id="r-name" class="field-input ${e.name?'error':''}" type="text" placeholder="Ex: João Silva" autocomplete="name"/>
+    ${e.name?`<div class="field-error">⚠ ${e.name}</div>`:''}
+  </div>
+  <div class="field-wrap">
+    <label class="field-label">E-mail</label>
+    <input id="r-email" class="field-input ${e.email?'error':''}" type="email" placeholder="seu@email.com" autocomplete="email"/>
+    ${e.email?`<div class="field-error">⚠ ${e.email}</div>`:''}
+  </div>
+  <div class="field-wrap">
+    <label class="field-label">Setor / Área</label>
+    <select id="r-sector" class="field-select ${e.sector?'error':''}">
+      <option value="">Selecione seu setor...</option>
+      ${SECTORS.map(s=>`<option value="${s}">${s}</option>`).join('')}
+    </select>
+    ${e.sector?`<div class="field-error">⚠ ${e.sector}</div>`:''}
+  </div>
+  <div class="field-wrap">
+    <label class="field-label">Seu avatar</label>
+    <div class="avatar-row">${AVATARS.map((av,i)=>`<div class="avatar-opt ${ui.selectedAvatar===i?'sel':''}" data-av="${i}">${av}</div>`).join('')}</div>
+  </div>
+  <div class="field-wrap">
+    <label class="field-label">Senha</label>
+    <input id="r-pass" class="field-input ${e.pass?'error':''}" type="password" placeholder="Mínimo 6 caracteres" autocomplete="new-password"/>
+    ${e.pass?`<div class="field-error">⚠ ${e.pass}</div>`:''}
+  </div>
+  <div class="field-wrap" style="margin-bottom:4px;">
+    <label class="field-label">Confirmar senha</label>
+    <input id="r-pass2" class="field-input ${e.pass2?'error':''}" type="password" placeholder="Repita a senha" autocomplete="new-password"/>
+    ${e.pass2?`<div class="field-error">⚠ ${e.pass2}</div>`:''}
+  </div>
+  <button class="btn-primary" id="btn-register" ${ui.loading?'disabled':''}>
+    ${ui.loading?'<span class="spinner"></span>Criando conta...':'Criar minha conta 🚀'}
+  </button>
+  <div class="auth-divider">ou</div>
+  <div style="text-align:center;font-size:13px;color:var(--gray);">
+    Já tem conta? <button id="goto-login" style="background:none;border:none;color:var(--orange);cursor:pointer;font-weight:700;font-family:'Nunito',sans-serif;font-size:13px;">Fazer login</button>
+  </div>`;
+}
+
+// ── TOP BAR ──
+function topBar(){
+  const lvData = computeLevel(userData.totalXp || 0);
+  return `<div class="top-bar">
+    <div class="brand"><div class="brand-logo">🦺</div><div class="brand-name">Safety<span>Wise</span></div></div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="streak-badge">🔥 ${userData.streak}</div>
+      <div class="xp-pill" title="XP do mês • Lv${lvData.level}">📅 ${userData.monthlyXp || 0} XP</div>
+    </div>
+  </div>`;
+}
+
+// ── HOME ──
+function homeScreen(){
+  const lvData = computeLevel(userData.totalXp || 0);
+  const pct = Math.round((lvData.xpIntoLevel / lvData.xpToNext) * 100);
+  const acc = userData.totalAnswered>0?Math.round((userData.totalCorrect/userData.totalAnswered)*100):0;
+  const hist = (userData.quizHistory||[]).slice(-5).reverse().map(h=>`<div class="history-pill ${h.pct>=60?'win':'loss'}">${h.pct>=60?'✓':'✗'} ${h.pct}% <span style="opacity:.6">${h.nr}</span></div>`).join('');
+  const monthName = new Date().toLocaleString('pt-BR',{month:'long',year:'numeric'});
+  return `<div class="screen ${ui.screen==='home'?'active':''}" id="screen-home">
+    <div class="welcome-hero pop-in">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+        <div style="flex-shrink:0;">${avatarHtml(userData.avatar,52,24)}</div>
+        <div><div style="font-size:12px;color:var(--gray);">Bem-vindo de volta!</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;">${userData.name.split(' ')[0]} <span style="color:var(--orange);">• ${userData.sector}</span></div></div>
+      </div>
+      <div class="xp-bar-wrap" style="margin-bottom:8px;">
+        <div class="xp-row">
+          <div class="xp-level">Nível ${lvData.level} – ${getLevelTitle(lvData.level)}</div>
+          <div class="xp-next">${lvData.xpIntoLevel}/${lvData.xpToNext} XP</div>
+        </div>
+        <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:2px;">
+        <span style="color:var(--gray);">⚡ XP total: <strong style="color:var(--orange);">${userData.totalXp || 0}</strong></span>
+        <span style="color:var(--gray);">📅 Mensal: <strong style="color:#F59E0B;">${userData.monthlyXp || 0} XP</strong></span>
+      </div>
+    </div>
+    <div class="wise-bubble pop-in">
+      <div class="wise-avatar">🦉</div>
+      <div class="wise-text"><strong>Wise diz:</strong> Olá, ${userData.name.split(' ')[0]}! Você precisa de <strong>${lvData.xpToNext - lvData.xpIntoLevel} XP</strong> para o próximo nível. O ranking mensal de <strong>${monthName}</strong> zera no dia 1°. Bora! 💡</div>
+    </div>
+    <div class="stats-row pop-in">
+      <div class="stat-box"><div class="stat-val">${userData.quizDone}</div><div class="stat-lbl">Quizzes</div></div>
+      <div class="stat-box"><div class="stat-val">${acc}%</div><div class="stat-lbl">Acerto</div></div>
+      <div class="stat-box"><div class="stat-val">${getRankPos()}°</div><div class="stat-lbl">Ranking</div></div>
+    </div>
+    ${userData.quizHistory?.length?`<div class="sec-title">Histórico Recente</div><div class="history-row pop-in">${hist}</div>`:''}
+    <div class="sec-title">Módulos de Treinamento</div>
+    <div class="module-card pop-in ${canPlayToday()?'':'opacity-played'}" id="btn-start-quiz" style="${canPlayToday()?'':'opacity:.6;'}">
+      <div class="module-icon" style="background:linear-gradient(135deg,rgba(255,107,26,.2),rgba(255,61,0,.1));">${canPlayToday()?'⚡':'✅'}</div>
+      <div class="module-info">
+        <div class="module-name">Quiz Diário</div>
+        <div class="module-sub">${canPlayToday()?`10 questões · ${allQuestions.length} no banco`:'Concluído hoje · volte amanhã'}</div>
+      </div>
+      <div class="module-badge" style="${canPlayToday()?'':'color:var(--green);background:rgba(34,197,94,.12);'}">${canPlayToday()?'+XP':'✓ Feito'}</div>
+    </div>
+    <div class="module-card pop-in" id="btn-goto-videos">
+      <div class="module-icon" style="background:linear-gradient(135deg,rgba(255,0,0,.18),rgba(200,0,0,.06));">▶</div>
+      <div class="module-info">
+        <div class="module-name">Vídeo-Aulas</div>
+        <div class="module-sub">${YT_VIDEOS.length} aulas sobre NRs · Safety Wise</div>
+      </div>
+      <div class="module-badge" style="color:#FF4444;background:rgba(255,0,0,.12);">YouTube</div>
+    </div>
+    <div class="module-card pop-in" id="btn-biblioteca">
+      <div class="module-icon" style="background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(109,40,217,.1));">📚</div>
+      <div class="module-info">
+        <div class="module-name">Biblioteca NRs</div>
+        <div class="module-sub">${(userData.totalXp||0)>=1000?`${NR_LIBRARY.length} normas atualizadas`:'🔒 Disponível a partir de 1.000 XP'}</div>
+      </div>
+      <div class="module-badge" style="${(userData.totalXp||0)>=1000?'':'color:#8B5CF6;background:rgba(139,92,246,.15);'}">${(userData.totalXp||0)>=1000?'Acessar':`${userData.totalXp||0}/1000 XP`}</div>
+    </div>
+    <div class="module-card pop-in" id="btn-goto-shop">
+      <div class="module-icon" style="background:linear-gradient(135deg,rgba(255,107,26,.2),rgba(255,61,0,.08));">🛒</div>
+      <div class="module-info">
+        <div class="module-name">Safety Wise Shop</div>
+        <div class="module-sub">EPIs, cursos, sinalização e ferramentas</div>
+      </div>
+      <div class="module-badge">Ver produtos</div>
+    </div>
+    <div class="module-card pop-in" style="opacity:.55;cursor:not-allowed;">
+      <div class="module-icon" style="background:linear-gradient(135deg,rgba(34,197,94,.2),rgba(22,163,74,.1));">🎯</div>
+      <div class="module-info"><div class="module-name">Simulado Setorial</div><div class="module-sub">Treinamento por área de atuação</div></div>
+      <div class="module-badge" style="color:#8B5CF6;background:rgba(139,92,246,.15);">Em breve</div>
+    </div>
+  </div>`;
+}
+
+// ── QUIZ ──
+function quizScreen(){
+  if(!ui.quizActive){
+    const played = userData && !canPlayToday();
+    if(played){
+      const secs = secondsUntilMidnight();
+      return `<div class="screen ${ui.screen==='quiz'?'active':''}" id="screen-quiz">
+        <div class="sec-title" style="justify-content:center;">⚡ Quiz Diário</div>
+        <div style="text-align:center;padding:20px 0 10px;" class="pop-in">
+          <div style="font-size:60px;margin-bottom:12px;">✅</div>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;margin-bottom:6px;">Quiz de hoje concluído!</div>
+          <div style="font-size:14px;color:var(--gray);margin-bottom:24px;">Você já jogou hoje. Volte amanhã para um novo desafio.</div>
+          <div style="background:var(--navy-card);border:1px solid var(--navy-border);border-radius:16px;padding:20px;display:inline-block;margin:0 auto;">
+            <div style="font-size:12px;color:var(--gray);font-weight:700;margin-bottom:8px;text-transform:uppercase;letter-spacing:.5px;">⏳ Próximo quiz em</div>
+            <div id="quiz-countdown" style="font-family:'Rajdhani',sans-serif;font-size:38px;font-weight:700;color:var(--orange);letter-spacing:4px;">${formatCountdown(secs)}</div>
+          </div>
+        </div>
+        ${quizResult()}
+      </div>`;
+    }
+    return `<div class="screen ${ui.screen==='quiz'?'active':''}" id="screen-quiz">${quizResult()}</div>`;
+  }
+  const q=ui.activeQuestions[ui.currentQ];
+  const L=['A','B','C','D'];
+  let fb='';
+  if(ui.answered){
+    fb=ui.selectedAnswer===q.correct
+      ?`<div class="matheus-celebrate"><div class="matheus-avatar" style="overflow:hidden;">${avatarHtml(userData.avatar,50,24)}</div><div class="wise-text"><strong>Muito bem! 🎉</strong><br/>${q.explanation}</div></div>`
+      :`<div class="feedback-wrong"><div class="wise-bubble" style="margin-bottom:0;"><div class="wise-avatar" style="background:linear-gradient(135deg,#7C1D1D,#B91C1C);">🦉</div><div class="wise-text"><strong>⚠️ Alerta Técnico do Wise!</strong><br/>${q.explanation}</div></div></div>`;
+  }
+  return `<div class="screen ${ui.screen==='quiz'?'active':''}" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-label"><span>Questão ${ui.currentQ+1} de 10</span><span>Score: ${ui.quizScore} pts</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${Math.round(ui.currentQ/10*100)}%"></div></div>
+    </div>
+    <div class="card card-glow pop-in">
+      <div class="question-header"><div class="nr-badge">${q.nr}</div><div class="q-counter">${ui.currentQ+1}/10</div></div>
+      <div class="question-text">${q.q}</div>
+      <div class="options-list">${q.opts.map((o,i)=>`<button class="option-btn ${ui.answered?(i===q.correct?'correct':(i===ui.selectedAnswer?'wrong':'disabled')):''}" data-idx="${i}"><div class="option-letter">${L[i]}</div>${o}</button>`).join('')}</div>
+    </div>
+    ${fb}
+    ${ui.answered?`<button class="btn-primary" id="btn-next">${ui.currentQ+1<10?'Próxima Questão →':'Ver Resultado 🏆'}</button>`:''}
+  </div>`;
+}
+
+function quizResult(){
+  if(!userData.quizHistory?.length){
+    return `<div style="text-align:center;padding:40px 20px;" class="pop-in">
+      <div style="font-size:48px;margin-bottom:16px;">⚡</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;margin-bottom:8px;">Pronto para o desafio?</div>
+      <div style="font-size:14px;color:var(--gray);margin-bottom:24px;">10 perguntas do banco de ${allQuestions.length} questões sobre NRs</div>
+      <button class="btn-primary" id="btn-restart">⚡ Iniciar Quiz</button></div>`;
+  }
+  const last = userData.quizHistory[userData.quizHistory.length-1];
+  const msg = last.pct>=80?'🏆 Excelente domínio!':last.pct>=60?'💪 Bom trabalho!':'📖 Revise as normas e tente novamente.';
+  return `<div style="text-align:center;padding-top:10px;" class="pop-in">
+    <div class="sec-title" style="justify-content:center;font-size:22px;">Resultado do Quiz</div>
+    ${userData.rankChanged?`<div class="rank-update-banner"><div style="font-size:20px;">📈</div><div class="txt">Ranking atualizado! Você subiu para ${getRankPos()}º lugar!</div></div>`:''}
+    <div class="result-circle pulse"><div class="result-score">${last.pct}%</div><div class="result-label">ACERTOS</div></div>
+    <div class="card" style="text-align:left;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span style="color:var(--gray);">Pontuação</span><span style="font-weight:800;color:var(--orange);">${ui.quizScore}/100 pts</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span style="color:var(--gray);">XP Ganho</span><span style="font-weight:800;color:var(--green);">+${last.xp} XP ⚡</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span style="color:var(--gray);">XP Total</span><span style="font-weight:800;color:var(--orange);">${userData.totalXp||0} XP ⚡</span></div>
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px;"><span style="color:var(--gray);">XP do Mês</span><span style="font-weight:800;color:#F59E0B;">📅 ${userData.monthlyXp||0} XP</span></div>
+      <div style="display:flex;justify-content:space-between;"><span style="color:var(--gray);">Posição Mensal</span><span style="font-weight:800;color:var(--orange);">${getRankPos()}° lugar 🏆</span></div>
+    </div>
+    <div class="wise-bubble"><div class="wise-avatar">🦉</div><div class="wise-text"><strong>Wise diz:</strong> ${msg}</div></div>
+    <div class="firebase-badge" style="margin:8px auto;">🔥 Progresso salvo no Firebase</div>
+    ${canPlayToday() ? `<button class="btn-primary" id="btn-restart">🔁 Novo Quiz</button>` : `<div style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:12px;padding:12px;text-align:center;margin-top:8px;font-size:13px;font-weight:700;color:var(--green);">✅ Quiz diário concluído! Volte amanhã.</div>`}
+    <button class="btn-secondary" id="btn-home-from-result">🏠 Voltar ao Início</button>
+  </div>`;
+}
+
+function rankingScreen(){
+  const me={name:userData.name,sector:userData.sector,xp:userData.monthlyXp||0,you:true};
+  const sorted=[...LEADERBOARD_BASE,me].sort((a,b)=>b.xp-a.xp);
+  const cls=['gold','silver','bronze','other','other','other','other'];
+  const monthName = new Date().toLocaleString('pt-BR',{month:'long',year:'numeric'});
+  return `<div class="screen ${ui.screen==='ranking'?'active':''}" id="screen-ranking">
+    <div class="sec-title">🏆 Ranking — ${monthName}</div>
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:10px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.25);margin-bottom:12px;font-size:12px;color:#F59E0B;font-weight:700;">
+      <span>📅</span> <span>Pontuação mensal — zera todo dia 1°. Nível e conquistas são permanentes.</span>
+    </div>
+    <div class="wise-bubble"><div class="wise-avatar">🦉</div>
+      <div class="wise-text"><strong>Wise diz:</strong> Você está em <strong>${getRankPos()}º lugar</strong> com <strong>${userData.monthlyXp||0} XP este mês</strong>. Continue jogando para subir! 💪</div>
+    </div>
+    ${sorted.map((p,i)=>`
+      <div class="rank-item ${p.you?'mine':''} pop-in" style="animation-delay:${i*.06}s">
+        <div class="rank-num ${cls[i]||'other'}">${i+1}</div>
+        <div class="rank-info"><div class="rank-name">${p.you ? (userData.avatar&&userData.avatar.startsWith('data:') ? '📷 ' : userData.avatar+' ') + p.name : p.name}</div><div class="rank-sector">${p.sector}</div></div>
+        <div style="text-align:right;"><div class="rank-score">${p.xp}</div><div style="font-size:10px;color:var(--gray);">XP/mês</div></div>
+      </div>`).join('')}
+    <div style="text-align:center;margin-top:8px;font-size:12px;color:var(--gray);">🔄 Atualiza após cada quiz · 🗓️ Zera em 1° de cada mês</div>
+  </div>`;
+}
+
+function conquestScreen(){
+  const unlocked=Object.values(userData.badges||{}).filter(Boolean).length;
+  return `<div class="screen ${ui.screen==='conquistas'?'active':''}" id="screen-conquistas">
+    <div class="sec-title">🎖️ Conquistas</div>
+    <div class="wise-bubble"><div class="wise-avatar">🦉</div>
+      <div class="wise-text"><strong>Wise diz:</strong> ${unlocked}/${badgeData.length} badges desbloqueadas. Complete mais quizzes para conquistar todas!</div>
+    </div>
+    <div class="badges-grid">${badgeData.map(b=>{const u=userData.badges?.[b.id];return `
+      <div class="badge-card ${u?'unlocked':''} ${u?'':'badge-locked'}">
+        <div class="badge-icon">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div>
+        <div style="margin-top:6px;font-size:10px;font-weight:700;color:${u?'var(--green)':'var(--gray)'}">${u?'✓ Desbloqueado':'🔒 Bloqueado'}</div>
+      </div>`;}).join('')}
+    </div>
+  </div>`;
+}
+
+function avatarHtml(av, size=90, fontSize=42){
+  if(av && av.startsWith('data:')){
+    return `<img src="${av}" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:cover;border:3px solid var(--orange);box-shadow:0 0 20px var(--orange-glow);display:block;"/>`;
+  }
+  return `<div style="width:${size}px;height:${size}px;border-radius:50%;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:${fontSize}px;background:rgba(255,107,26,.1);box-shadow:0 0 20px var(--orange-glow);">${av||'👷'}</div>`;
+}
+
+function profileScreen(){
+  const acc=userData.totalAnswered>0?Math.round((userData.totalCorrect/userData.totalAnswered)*100):0;
+  const email = currentUser?.email||'—';
+  const lvData = computeLevel(userData.totalXp||0);
+  return `<div class="screen ${ui.screen==='perfil'?'active':''}" id="screen-perfil">
+    <div class="sec-title">👤 Meu Perfil</div>
+
+    <!-- CARD PRINCIPAL -->
+    <div class="card pop-in" style="text-align:center;">
+      <!-- Avatar clicável -->
+      <div class="edit-avatar-wrap" id="btn-open-edit">
+        <div class="edit-avatar-img">${avatarHtml(userData.avatar,90,42)}</div>
+        <div class="edit-avatar-badge">✏️</div>
+      </div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:22px;font-weight:700;">${userData.name}</div>
+      <div style="font-size:12px;color:var(--gray);margin-bottom:4px;">${userData.sector}</div>
+      <div class="firebase-badge" style="margin:0 auto 14px;">${USE_OFFLINE ? '📱 Offline · ' : '🔥 Firebase · '}${email}</div>
+
+      <!-- STATS -->
+      <div style="background:rgba(255,107,26,.08);border:1px solid rgba(255,107,26,.2);border-radius:10px;padding:12px;text-align:left;">
+        <div class="info-row"><span class="info-label">Nível</span><span class="info-value">${lvData.level} – ${getLevelTitle(lvData.level)}</span></div>
+        <div class="info-row"><span class="info-label">XP Total</span><span class="info-value" style="color:var(--orange);">${userData.totalXp||0} XP ⚡</span></div>
+        <div class="info-row"><span class="info-label">XP do mês</span><span class="info-value" style="color:#F59E0B;">📅 ${userData.monthlyXp||0} XP</span></div>
+        <div class="info-row"><span class="info-label">Quizzes</span><span class="info-value">${userData.quizDone} concluídos</span></div>
+        <div class="info-row"><span class="info-label">Taxa de acerto</span><span class="info-value">${acc}%</span></div>
+        <div class="info-row"><span class="info-label">Sequência</span><span class="info-value">🔥 ${userData.streak} dias</span></div>
+        <div class="info-row"><span class="info-label">Posição mensal</span><span class="info-value">${getRankPos()}° no ranking</span></div>
+      </div>
+    </div>
+
+    <button class="btn-secondary" id="btn-open-edit2" style="margin-top:0;">✏️ Editar perfil</button>
+    <button class="btn-danger" id="btn-logout">🚪 Sair da conta</button>
+
+    <!-- MODAL DE EDIÇÃO (renderizado inline, exibido via overlay) -->
+    ${ui.editProfileOpen ? editProfileModal() : ''}
+  </div>`;
+}
+
+function editProfileModal(){
+  const ph = ui.editPhotoPreview || userData.avatar || '👷';
+  const isImage = ph.startsWith('data:');
+  return `
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-sheet pop-in">
+      <div class="modal-handle"></div>
+      <div class="modal-title">✏️ Editar Perfil</div>
+
+      <!-- Foto / avatar atual -->
+      <div style="text-align:center;margin-bottom:18px;">
+        <div style="margin:0 auto 8px;width:90px;height:90px;border-radius:50%;overflow:hidden;border:3px solid var(--orange);box-shadow:0 0 20px var(--orange-glow);">
+          ${isImage
+            ? `<img src="${ph}" style="width:100%;height:100%;object-fit:cover;"/>`
+            : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:42px;background:rgba(255,107,26,.1);">${ph}</div>`}
+        </div>
+        <div style="font-size:11px;color:var(--gray);">Toque em um avatar ou envie uma foto</div>
+      </div>
+
+      <!-- Upload de foto real -->
+      <div class="upload-zone" style="margin-bottom:14px;">
+        <input type="file" id="photo-upload" accept="image/*"/>
+        <div style="font-size:22px;margin-bottom:4px;">📷</div>
+        <div style="font-size:13px;font-weight:700;">Enviar foto do dispositivo</div>
+        <div style="font-size:11px;color:var(--gray);">JPG, PNG • máx 2 MB</div>
+      </div>
+
+      <!-- Grade de emojis / avatares -->
+      <div style="font-size:12px;font-weight:700;color:var(--gray-light);margin-bottom:8px;">Ou escolha um avatar:</div>
+      <div class="photo-grid">
+        ${['👷','🧑‍🔧','👩‍🔬','🧑‍💼','👩‍🏭','🧑‍🚒','🦺','🔧','⛑️','🧰','🔬','👩‍💻'].map((av,i)=>`
+          <div class="photo-opt ${ui.editPhotoPreview===av?'sel':''}" data-emoji="${av}">${av}</div>`).join('')}
+      </div>
+
+      <!-- Editar nome -->
+      <div class="field-wrap" style="margin-top:16px;">
+        <label class="field-label">Nome de exibição</label>
+        <input id="edit-name" class="field-input" type="text" value="${userData.name}" placeholder="Seu nome completo"/>
+      </div>
+
+      <!-- Editar setor -->
+      <div class="field-wrap">
+        <label class="field-label">Setor / Área</label>
+        <select id="edit-sector" class="field-select">
+          ${['Manutenção','Logística','Operação','Qualidade','Segurança','Engenharia','Administração'].map(s=>`<option value="${s}" ${userData.sector===s?'selected':''}>${s}</option>`).join('')}
+        </select>
+      </div>
+
+      <button class="btn-primary" id="btn-save-profile" style="margin-top:4px;">
+        ${ui.savingProfile?'<span class="spinner"></span>Salvando...':'💾 Salvar alterações'}
+      </button>
+      <button class="btn-secondary" id="btn-close-edit">Cancelar</button>
+    </div>
+  </div>`;
+}
+
+function libraryScreen(){
+  const totalXp = userData.totalXp || 0;
+  const UNLOCK_XP = 1000;
+  const locked = totalXp < UNLOCK_XP;
+  const pct = Math.min(100, Math.round((totalXp / UNLOCK_XP) * 100));
+  const filter = ui.libraryFilter || 'todos';
+  const search = (ui.librarySearch || '').toLowerCase();
+
+  const filters = ['todos','🔴 Atualizadas','🟡 Revisão 2025','🟢 Vigentes'];
+
+  const filtered = NR_LIBRARY.filter(nr => {
+    const matchFilter = filter === 'todos' || nr.badge.startsWith(filter.slice(0,2));
+    const matchSearch = !search || nr.id.toLowerCase().includes(search) || nr.name.toLowerCase().includes(search);
+    return matchFilter && matchSearch;
+  });
+
+  return `<div class="screen ${ui.screen==='biblioteca'?'active':''}" id="screen-biblioteca">
+    <div class="sec-title">📚 Biblioteca de NRs</div>
+
+    ${locked ? `
+    <div class="lock-overlay pop-in">
+      <div class="lock-icon">🔒</div>
+      <div class="lock-title">Conteúdo Bloqueado</div>
+      <div class="lock-desc">
+        A Biblioteca de NRs está disponível a partir de <strong>1.000 XP total</strong>.<br/>
+        Complete quizzes para desbloquear o acesso às normas completas e atualizadas.
+      </div>
+      <div style="max-width:260px;margin:0 auto;">
+        <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px;">
+          <span style="color:var(--gray);">Seu progresso</span>
+          <span style="color:var(--orange);">${totalXp} / ${UNLOCK_XP} XP</span>
+        </div>
+        <div class="xp-progress-bar"><div class="xp-progress-fill" style="width:${pct}%"></div></div>
+        <div style="font-size:11px;color:var(--gray);text-align:center;margin-top:4px;">Faltam ${UNLOCK_XP - totalXp} XP</div>
+      </div>
+      <div style="margin-top:16px;font-size:12px;color:var(--gray);">
+        💡 Dica: quizzes com 100% de acerto rendem bônus de +30 XP!
+      </div>
+    </div>
+    <!-- Preview bloqueado das NRs -->
+    <div style="opacity:.35;pointer-events:none;filter:blur(2px);">
+    ` : `
+    <div class="wise-bubble" style="margin-bottom:12px;">
+      <div class="wise-avatar">🦉</div>
+      <div class="wise-text"><strong>Wise diz:</strong> ${NR_LIBRARY.length} normas disponíveis com as atualizações mais recentes de 2024/2025. Toque em uma NR para expandir. 📖</div>
+    </div>
+    <!-- Busca -->
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input class="search-input" id="lib-search" type="text" placeholder="Buscar NR (ex: NR-12, ergonomia...)" value="${ui.librarySearch||''}"/>
+    </div>
+    <!-- Filtros -->
+    <div class="filter-row">
+      ${filters.map(f=>`<button class="filter-pill ${filter===f?'active':''}" data-filter="${f}">${f}</button>`).join('')}
+    </div>
+    <div style="font-size:11px;color:var(--gray);margin-bottom:10px;">Exibindo ${filtered.length} de ${NR_LIBRARY.length} normas</div>
+    `}
+
+    ${(locked ? NR_LIBRARY : filtered).map(nr => {
+      const isOpen = ui.openNR === nr.id;
+      const badgeColor = nr.badge.startsWith('🔴') ? 'rgba(239,68,68,.15)' : nr.badge.startsWith('🟡') ? 'rgba(245,158,11,.15)' : 'rgba(34,197,94,.15)';
+      const badgeTextColor = nr.badge.startsWith('🔴') ? 'var(--red)' : nr.badge.startsWith('🟡') ? '#F59E0B' : 'var(--green)';
+      return `
+      <div class="nr-card ${isOpen?'open':''} pop-in" data-nr="${nr.id}">
+        <div class="nr-card-header">
+          <div class="nr-card-icon" style="background:${nr.color}22;border:1px solid ${nr.color}44;">${nr.icon}</div>
+          <div class="nr-card-info">
+            <div class="nr-badge-pill" style="background:${badgeColor};color:${badgeTextColor};">${nr.badge}</div>
+            <div class="nr-card-title">${nr.name}</div>
+            <div class="nr-card-update">📅 ${nr.update}</div>
+          </div>
+          <div class="nr-card-chevron">▶</div>
+        </div>
+        ${isOpen ? `
+        <div class="nr-card-body">
+          <div class="nr-card-desc">${nr.desc}</div>
+          <div style="font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Destaques</div>
+          ${nr.highlights.map(h=>`<div class="nr-highlight">${h}</div>`).join('')}
+        </div>` : ''}
+      </div>`;
+    }).join('')}
+
+    ${locked ? '</div>' : ''}
+  </div>`;
+}
+
+// ================================================================
+//  YOUTUBE CONFIG — substitua pelo ID real do seu canal e dos vídeos
+// ================================================================
+const YT_CONFIG = {
+  channelId:   'UCxxxxxxxxxxxxxxxxxxxxxxxx', // ID do seu canal
+  channelName: 'Safety Wise',
+  channelUrl:  'https://www.youtube.com/@safetywisebrasil', // URL do canal
+  handle:      '@safetywisebrasil',
+};
+
+// Substitua os videoId pelos IDs reais dos seus vídeos do YouTube
+// Ex: https://youtu.be/dQw4w9WgXcQ → videoId: 'dQw4w9WgXcQ'
+const YT_VIDEOS = [
+  {
+    videoId: 'COLOQUE_ID_VIDEO_1',
+    title: 'NR-35 Completa: Trabalho em Altura na Prática',
+    duration: '18:42',
+    views: '12.4k',
+    tags: ['NR-35','Altura','EPI'],
+    nr: 'NR-35',
+    date: '2025',
+  },
+  {
+    videoId: 'COLOQUE_ID_VIDEO_2',
+    title: 'NR-12: Segurança em Máquinas e Equipamentos — O que mudou em 2025',
+    duration: '22:15',
+    views: '9.1k',
+    tags: ['NR-12','Máquinas'],
+    nr: 'NR-12',
+    date: '2025',
+  },
+  {
+    videoId: 'COLOQUE_ID_VIDEO_3',
+    title: 'Espaços Confinados — NR-33: Passo a Passo da PET',
+    duration: '15:30',
+    views: '7.8k',
+    tags: ['NR-33','Espaço Confinado'],
+    nr: 'NR-33',
+    date: '2025',
+  },
+  {
+    videoId: 'COLOQUE_ID_VIDEO_4',
+    title: 'NR-10: Lockout/Tagout — Procedimentos Elétricos de Segurança',
+    duration: '20:05',
+    views: '11.2k',
+    tags: ['NR-10','Elétrica'],
+    nr: 'NR-10',
+    date: '2024',
+  },
+  {
+    videoId: 'COLOQUE_ID_VIDEO_5',
+    title: 'EPI Certo para Cada Risco — NR-6 Atualizada 2025',
+    duration: '14:20',
+    views: '6.5k',
+    tags: ['NR-6','EPI'],
+    nr: 'NR-6',
+    date: '2025',
+  },
+  {
+    videoId: 'COLOQUE_ID_VIDEO_6',
+    title: 'CIPA: Tudo que Você Precisa Saber — NR-5 e Prevenção de Assédio',
+    duration: '17:48',
+    views: '8.3k',
+    tags: ['NR-5','CIPA'],
+    nr: 'NR-5',
+    date: '2025',
+  },
+  {
+    videoId: 'COLOQUE_ID_VIDEO_7',
+    title: 'PGR na Prática — Como Montar seu Programa de Gerenciamento de Riscos',
+    duration: '25:10',
+    views: '15.7k',
+    tags: ['NR-1','PGR','GRO'],
+    nr: 'NR-1',
+    date: '2025',
+  },
+  {
+    videoId: 'COLOQUE_ID_VIDEO_8',
+    title: 'Insalubridade e Periculosidade — NR-15 e NR-16 Descomplicadas',
+    duration: '19:33',
+    views: '10.9k',
+    tags: ['NR-15','NR-16','Adicional'],
+    nr: 'NR-15',
+    date: '2024',
+  },
+];
+
+// ================================================================
+//  SHOP — Produtos de Segurança do Trabalho
+//  Configure o link de checkout (WhatsApp, loja física, Mercado Livre, etc.)
+//  Substitua WHATSAPP_NUMBER pelo número com DDI: 5563999999999
+// ================================================================
+const SHOP_CONFIG = {
+  whatsapp: '5511945376726',     // Seu número do WhatsApp (com DDI 55 + DDD)
+  storeName: 'Safety Wise Shop',
+  frete: 'Frete grátis acima de R$ 150',
+  instagram: '@safetywisebrasil',
+};
+
+const SHOP_PRODUCTS = [
+  // ── EPIs ──
+  {
+    id:'p01', cat:'EPIs', icon:'🪖', bg:'rgba(255,107,26,.08)',
+    name:'Capacete ABS Classe B',
+    sub:'Aba frontal · Carneira com regulagem',
+    desc:'Capacete de proteção em ABS de alta resistência, Classe B (elétrica até 20.000V). Aprovado pelo MTE com CA válido. Carneira com regulagem de 6 pontos, aba frontal, encaixe para jugular.',
+    price:48.90, oldPrice:69.90, badge:'hot',
+    specs:[['Classe','B (Elétrica 20kV)'],['Material','ABS'],['Peso','380g'],['CA','123456'],['Cor','Laranja Safety']],
+    stars:4.8, reviews:312,
+    inStock:true,
+  },
+  {
+    id:'p02', cat:'EPIs', icon:'🦺', bg:'rgba(245,158,11,.08)',
+    name:'Colete Refletivo Alta Visibilidade',
+    sub:'Classe 2 · Faixas 3M',
+    desc:'Colete de alta visibilidade classe 2, com faixas refletivas 3M de 5cm. Tecido em poliéster 100%, fechamento frontal por zíper. Ideal para construção civil, logística e obras rodoviárias.',
+    price:34.90, oldPrice:null, badge:'new',
+    specs:[['Classe','2 — Alta Visibilidade'],['Faixas','3M Scotchlite'],['Material','Poliéster 100%'],['CA','234567']],
+    stars:4.9, reviews:187,
+    inStock:true,
+  },
+  {
+    id:'p03', cat:'EPIs', icon:'🥽', bg:'rgba(139,92,246,.08)',
+    name:'Óculos de Proteção Ampla Visão',
+    sub:'Anti-risco · Anti-embaçante',
+    desc:'Óculos de proteção panorâmico com tratamento anti-risco e anti-embaçante. Lente em policarbonato incolor. Vedação em espuma macia ao redor dos olhos. Ideal para esmerilhamento, química e trabalhos com poeiras.',
+    price:22.90, oldPrice:29.90, badge:'sale',
+    specs:[['Tipo','Ampla Visão'],['Lente','Policarbonato'],['Tratamento','Anti-risco + Anti-embaçante'],['CA','345678']],
+    stars:4.6, reviews:429,
+    inStock:true,
+  },
+  {
+    id:'p04', cat:'EPIs', icon:'🧤', bg:'rgba(34,197,94,.08)',
+    name:'Luva Nitrilica Antiderrapante',
+    sub:'Resistente a óleo e abrasão',
+    desc:'Luva de segurança revestida em nitrílica na palma e dedos. Costas em malha de nylon respirável. Punho com elástico. Alta resistência a óleos, graxas e abrasão. Par unitário.',
+    price:18.50, oldPrice:null, badge:'new',
+    specs:[['Revestimento','Nitrílica'],['Costas','Nylon respirável'],['Tamanhos','P, M, G, GG'],['CA','456789']],
+    stars:4.7, reviews:563,
+    inStock:true,
+  },
+  {
+    id:'p05', cat:'EPIs', icon:'🦶', bg:'rgba(255,107,26,.08)',
+    name:'Bota de Segurança Couro CA',
+    sub:'Bico de aço · Solado antiderrapante',
+    desc:'Bota de couro legítimo com biqueira de aço e palmilha de aço antifuros. Solado bidensidade antiderrapante e resistente a óleo. Cano médio com cadarço. Aprovada pelas NR-6 e NR-18.',
+    price:189.90, oldPrice:229.90, badge:'hot',
+    specs:[['Biqueira','Aço'],['Palmilha','Aço antifuros'],['Couro','Bovino legítimo'],['CA','567890'],['Norma','NR-6 / NR-18']],
+    stars:4.8, reviews:748,
+    inStock:true,
+  },
+  {
+    id:'p06', cat:'EPIs', icon:'😷', bg:'rgba(6,182,212,.08)',
+    name:'Respirador PFF2 sem Válvula',
+    sub:'Para poeiras e névoas · 20 unidades',
+    desc:'Respirador semifacial filtrante PFF2 (N95) sem válvula exalatória. Proteção contra poeiras e névoas não-oleosas. Clipe nasal moldável, elástico duplo ajustável. Caixa com 20 unidades. CA válido.',
+    price:89.90, oldPrice:119.90, badge:'sale',
+    specs:[['Classe','PFF2 / N95'],['Válvula','Sem válvula'],['Qtd','20 unidades/cx'],['CA','678901']],
+    stars:4.9, reviews:214,
+    inStock:true,
+  },
+  // ── Cursos ──
+  {
+    id:'p07', cat:'Cursos', icon:'📜', bg:'rgba(139,92,246,.08)',
+    name:'Certificado NR-35 Online',
+    sub:'Trabalho em Altura · 8h · Com certificado',
+    desc:'Curso completo de Trabalho em Altura conforme NR-35. Carga horária de 8 horas, 100% online e com certificado digital válido em todo o Brasil. Conteúdo: riscos, EPIs, ancoragem, APR e emergências.',
+    price:79.90, oldPrice:149.90, badge:'hot',
+    specs:[['Carga horária','8 horas'],['Modalidade','EAD / Online'],['Certificado','Sim — digital + físico'],['Validade','2 anos'],['NR','NR-35']],
+    stars:4.9, reviews:932,
+    inStock:true,
+  },
+  {
+    id:'p08', cat:'Cursos', icon:'📚', bg:'rgba(255,107,26,.08)',
+    name:'Pacote NR-10 + NR-33',
+    sub:'Eletricidade + Espaços Confinados',
+    desc:'Pacote combinado com os cursos de NR-10 (Segurança em Eletricidade) e NR-33 (Espaços Confinados). Total de 48 horas com certificados individuais. Ideal para equipes de manutenção industrial.',
+    price:199.90, oldPrice:329.90, badge:'sale',
+    specs:[['NR-10','40 horas'],['NR-33','8 horas'],['Total','48 horas'],['Certificados','2 individuais'],['Validade','2 anos cada']],
+    stars:4.8, reviews:421,
+    inStock:true,
+  },
+  {
+    id:'p09', cat:'Cursos', icon:'🏅', bg:'rgba(245,158,11,.08)',
+    name:'Formação Técnico em SST',
+    sub:'Módulos completos · 120h · Certificado',
+    desc:'Formação completa para Técnico de Segurança do Trabalho. 120 horas distribuídas em 12 módulos cobrindo NR-1 ao NR-38, PPRA/PGR, PCMSO, CIPA, laudos e muito mais. Certificado reconhecido.',
+    price:499.90, oldPrice:799.90, badge:'hot',
+    specs:[['Horas','120h'],['Módulos','12 módulos'],['NRs cobertas','NR-1 a NR-38'],['Certificado','Sim + diploma']],
+    stars:4.9, reviews:156,
+    inStock:true,
+  },
+  // ── Sinalização ──
+  {
+    id:'p10', cat:'Sinalização', icon:'⚠️', bg:'rgba(245,158,11,.08)',
+    name:'Kit Placa Sinalização ABNT',
+    sub:'20 placas · Proibição, alerta e obrigação',
+    desc:'Kit com 20 placas de sinalização de segurança conforme ABNT NBR 7195. Inclui placas de proibição (fundo branco/vermelho), alerta (amarelo/preto) e obrigação (azul/branco). Plástico PVC 2mm, 20x20cm.',
+    price:129.90, oldPrice:179.90, badge:'new',
+    specs:[['Qtd','20 placas'],['Tamanho','20x20cm'],['Material','PVC 2mm'],['Norma','ABNT NBR 7195']],
+    stars:4.7, reviews:289,
+    inStock:true,
+  },
+  {
+    id:'p11', cat:'Sinalização', icon:'🚧', bg:'rgba(255,107,26,.08)',
+    name:'Cone de Sinalização 75cm',
+    sub:'Kit com 5 cones · Alta visibilidade',
+    desc:'Cone de sinalização em PVC flexível, altura 75cm, com faixa refletiva branca. Ideal para obras, estacionamentos e áreas de risco. Base pesada de 2,5kg para estabilidade. Kit com 5 unidades.',
+    price:159.90, oldPrice:199.90, badge:'hot',
+    specs:[['Altura','75 cm'],['Base','2,5 kg'],['Faixa','Refletiva branca'],['Qtd','5 unidades/kit']],
+    stars:4.6, reviews:174,
+    inStock:true,
+  },
+  {
+    id:'p12', cat:'Sinalização', icon:'🪧', bg:'rgba(34,197,94,.08)',
+    name:'Fita Zebrada Amarela/Preta 200m',
+    sub:'Interdição de área · Resistente',
+    desc:'Fita de sinalização zebrada amarela e preta em polietileno de alta resistência. Largura 70mm, comprimento 200m. Usada para interdição temporária de áreas de risco em obras e manutenções.',
+    price:28.90, oldPrice:null, badge:'new',
+    specs:[['Cor','Amarela/Preta'],['Largura','70mm'],['Comprimento','200m'],['Material','Polietileno']],
+    stars:4.5, reviews:521,
+    inStock:true,
+  },
+  // ── Ferramentas ──
+  {
+    id:'p13', cat:'Ferramentas', icon:'🔒', bg:'rgba(239,68,68,.08)',
+    name:'Kit Lockout/Tagout 10 Peças',
+    sub:'NR-10 · Cadeados + etiquetas + haspe',
+    desc:'Kit completo de bloqueio e etiquetagem (Lockout/Tagout) conforme NR-10. Inclui: 6 cadeados (cores diferentes), 2 haspes, 20 etiquetas "Não Opere", 2 porta-cadeados e maleta organizadora.',
+    price:249.90, oldPrice:329.90, badge:'hot',
+    specs:[['Cadeados','6 (6 cores)'],['Haspes','2'],['Etiquetas','20'],['Norma','NR-10'],['Maleta','Incluída']],
+    stars:4.9, reviews:387,
+    inStock:true,
+  },
+  {
+    id:'p14', cat:'Ferramentas', icon:'📏', bg:'rgba(6,182,212,.08)',
+    name:'Detector de Gás 4 em 1 Portátil',
+    sub:'O₂, CO, H₂S, LEL · NR-33',
+    desc:'Monitor portátil para detecção simultânea de O₂, CO, H₂S e gases combustíveis (LEL). Alarme sonoro (95dB), visual e vibratório. Ideal para NR-33 (espaços confinados) e NR-9. Bateria 12h.',
+    price:1290.00, oldPrice:1590.00, badge:'hot',
+    specs:[['Gases','O₂, CO, H₂S, LEL'],['Alarmes','Sonoro + visual + vibra'],['Bateria','12 horas'],['Certificação','INMETRO'],['Norma','NR-33 / NR-9']],
+    stars:4.8, reviews:98,
+    inStock:true,
+  },
+  {
+    id:'p15', cat:'Ferramentas', icon:'🧰', bg:'rgba(245,158,11,.08)',
+    name:'Cinto Paraquedista Dupla Trava',
+    sub:'NR-35 · CA válido · Talabarte Y',
+    desc:'Cinto de segurança tipo paraquedista com talabarte duplo em Y e absorvedor de energia. Fivelas automáticas em alumínio. CA válido conforme NR-35. Carga de ruptura mínima: 15kN.',
+    price:398.90, oldPrice:499.90, badge:'sale',
+    specs:[['Tipo','Paraquedista'],['Talabarte','Duplo em Y'],['Absorvedor','Energia'],['Carga mín.','15 kN'],['CA','789012'],['NR','NR-35']],
+    stars:4.9, reviews:563,
+    inStock:true,
+  },
+  // ── Livros ──
+  {
+    id:'p16', cat:'Livros', icon:'📖', bg:'rgba(139,92,246,.08)',
+    name:'Manual das NRs 2025 — Atualizado',
+    sub:'Todas as 36 normas · 480 páginas',
+    desc:'Manual completo com todas as 36 Normas Regulamentadoras vigentes em 2025, incluindo as últimas portarias de atualização. Comentários práticos, esquemas e exemplos de laudos. 480 páginas.',
+    price:89.90, oldPrice:119.90, badge:'new',
+    specs:[['Páginas','480'],['Edição','2025'],['NRs','36 normas vigentes'],['Formato','Físico + PDF']],
+    stars:4.9, reviews:673,
+    inStock:true,
+  },
+  {
+    id:'p17', cat:'Livros', icon:'📋', bg:'rgba(255,107,26,.08)',
+    name:'Formulários e Modelos de SST',
+    sub:'PGR, APR, PCMSO, AET + modelos editáveis',
+    desc:'Coletânea com mais de 60 modelos e formulários prontos para SST: PGR, APR, PCMSO, AET, Ordem de Serviço, PET (espaços confinados), laudos de insalubridade e muito mais. Download imediato em Word e PDF.',
+    price:49.90, oldPrice:79.90, badge:'hot',
+    specs:[['Modelos','+60 formulários'],['Formatos','Word + PDF'],['Acesso','Download imediato'],['Suporte','Instruções de uso']],
+    stars:4.8, reviews:412,
+    inStock:true,
+  },
+];
+
+// ── Shop helpers ──
+function cartTotal(){
+  return Object.entries(ui.cart).reduce((sum,[id,qty])=>{
+    const p = SHOP_PRODUCTS.find(x=>x.id===id);
+    return sum + (p ? p.price * qty : 0);
+  },0);
+}
+function cartCount(){
+  return Object.values(ui.cart).reduce((s,q)=>s+q,0);
+}
+function fmtPrice(val){
+  return 'R$ '+val.toFixed(2).replace('.',',');
+}
+function addToCart(id){
+  if(!ui.cart[id]) ui.cart[id]=0;
+  ui.cart[id]++;
+}
+function removeFromCart(id){
+  if(!ui.cart[id]) return;
+  ui.cart[id]--;
+  if(ui.cart[id]<=0) delete ui.cart[id];
+}
+function buildWhatsAppMsg(){
+  const lines = Object.entries(ui.cart).map(([id,qty])=>{
+    const p = SHOP_PRODUCTS.find(x=>x.id===id);
+    return p ? `• ${qty}x ${p.name} — ${fmtPrice(p.price*qty)}` : '';
+  });
+  const total = cartTotal();
+  const msg = `Olá! Quero fazer um pedido na Safety Wise Shop:\n\n${lines.join('\n')}\n\n*Total: ${fmtPrice(total)}*\n\nPoderia confirmar disponibilidade e forma de pagamento?`;
+  return `https://wa.me/${SHOP_CONFIG.whatsapp}?text=${encodeURIComponent(msg.replace(/\\n/g,'\n'))}`;
+}
+
+function shopScreen(){
+  const cat = ui.shopCategory || 'Todos';
+  const cats = ['Todos','EPIs','Cursos','Sinalização','Ferramentas','Livros'];
+  const filtered = SHOP_PRODUCTS.filter(p => cat==='Todos' || p.cat===cat);
+  const openP = ui.openProductId ? SHOP_PRODUCTS.find(p=>p.id===ui.openProductId) : null;
+  const cc = cartCount();
+
+  return `<div class="screen ${ui.screen==='shop'?'active':''}" id="screen-shop">
+
+    <!-- HERO -->
+    <div class="shop-hero pop-in">
+      <div class="shop-hero-badge">🛒 Safety Wise Shop</div>
+      <div class="shop-hero-title">Segurança que <span>Protege</span></div>
+      <div class="shop-hero-sub">EPIs, cursos, sinalização e ferramentas para quem leva SST a sério. ${SHOP_CONFIG.frete}.</div>
+    </div>
+
+    <!-- CATEGORIAS -->
+    <div class="cat-row">
+      ${cats.map(c=>`<button class="cat-pill ${cat===c?'active':''}" data-cat="${c}">
+        ${{Todos:'🔥',EPIs:'🦺',Cursos:'📜',Sinalização:'⚠️',Ferramentas:'🔧',Livros:'📖'}[c]||''} ${c}
+      </button>`).join('')}
+    </div>
+
+    <!-- CONTAGEM -->
+    <div style="font-size:11px;color:var(--gray);margin-bottom:12px;">${filtered.length} produto${filtered.length!==1?'s':''} encontrado${filtered.length!==1?'s':''}</div>
+
+    <!-- GRID DE PRODUTOS -->
+    <div class="products-grid">
+      ${filtered.map(p=>{
+        const inCart = ui.cart[p.id]||0;
+        const badgeMap={hot:'🔥 Mais Vendido',new:'✨ Novo',sale:'🏷️ Oferta',out:'Esgotado'};
+        return `
+        <div class="product-card${!p.inStock?' out-of-stock':''}" data-prod="${p.id}">
+          <div class="product-img" style="background:${p.bg};">
+            ${p.badge?`<div class="product-badge-tag badge-${p.badge}">${badgeMap[p.badge]||p.badge}</div>`:''}
+            ${p.icon}
+          </div>
+          <div class="product-info">
+            <div class="product-name">${p.name}</div>
+            <div class="product-sub">${p.sub}</div>
+            <div class="product-price-row">
+              <div>
+                ${p.oldPrice?`<span class="product-old-price">${fmtPrice(p.oldPrice)}</span>`:''}
+                <span class="product-price">${fmtPrice(p.price)}</span>
+              </div>
+              <button class="add-to-cart-btn" data-addid="${p.id}" ${!p.inStock?'disabled':''} title="Adicionar ao carrinho">
+                ${inCart>0?inCart:'＋'}
+              </button>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <!-- CARRINHO FAB -->
+    ${cc>0?`
+    <button class="cart-fab" id="btn-open-cart">
+      🛒
+      <div class="cart-fab-badge">${cc}</div>
+    </button>`:''}
+
+    <!-- CARRINHO SHEET -->
+    ${ui.cartOpen?`
+    <div class="cart-sheet" id="cart-sheet-overlay">
+      <div class="cart-sheet-bg" id="cart-bg"></div>
+      <div class="cart-sheet-inner">
+        <div class="cart-sheet-header">
+          <div class="cart-sheet-title">🛒 Meu Carrinho <span style="font-size:14px;color:var(--gray);">(${cc} ${cc===1?'item':'itens'})</span></div>
+          <button class="close-btn" id="btn-close-cart">✕</button>
+        </div>
+        <div class="cart-items-list">
+          ${cc===0?`<div class="empty-cart"><div style="font-size:48px;margin-bottom:12px;">🛒</div><div style="color:var(--gray);font-size:14px;">Seu carrinho está vazio</div></div>`:
+          Object.entries(ui.cart).map(([id,qty])=>{
+            const p=SHOP_PRODUCTS.find(x=>x.id===id);if(!p)return'';
+            return `<div class="cart-item">
+              <div class="cart-item-icon" style="background:${p.bg};">${p.icon}</div>
+              <div class="cart-item-info">
+                <div class="cart-item-name">${p.name}</div>
+                <div class="cart-item-price">${fmtPrice(p.price)} /un.</div>
+              </div>
+              <div class="cart-item-controls">
+                <button class="qty-btn" data-decid="${id}">−</button>
+                <span class="qty-val">${qty}</span>
+                <button class="qty-btn" data-incid="${id}">＋</button>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div class="cart-footer">
+          <div class="cart-total-row">
+            <div>
+              <div class="cart-total-label">Total do pedido</div>
+              <div style="font-size:11px;color:var(--gray);">${SHOP_CONFIG.frete}</div>
+            </div>
+            <div class="cart-total-val">${fmtPrice(cartTotal())}</div>
+          </div>
+          <button class="btn-primary" id="btn-checkout" ${cc===0?'disabled':''} style="margin-top:0;">
+            💬 Finalizar pelo WhatsApp
+          </button>
+          <button class="btn-secondary" id="btn-clear-cart">🗑️ Limpar carrinho</button>
+        </div>
+      </div>
+    </div>`:''}
+
+    <!-- DETALHE DO PRODUTO -->
+    ${openP?`
+    <div class="product-detail-overlay" id="product-detail-overlay">
+      <div class="product-detail-sheet pop-in">
+        <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+          <button class="close-btn" id="btn-close-product">✕ Fechar</button>
+        </div>
+        <div class="product-detail-img">${openP.icon}</div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+          <div class="nr-badge" style="font-size:11px;">${openP.cat}</div>
+          ${openP.badge?`<div class="product-badge-tag badge-${openP.badge}" style="position:static;">${{hot:'🔥 Mais Vendido',new:'✨ Novo',sale:'🏷️ Oferta'}[openP.badge]||openP.badge}</div>`:''}
+        </div>
+        <div class="product-detail-name">${openP.name}</div>
+        <div class="review-stars">${'★'.repeat(Math.round(openP.stars))}${'☆'.repeat(5-Math.round(openP.stars))}</div>
+        <div style="font-size:12px;color:var(--gray);margin-bottom:12px;">${openP.stars} estrelas · ${openP.reviews} avaliações</div>
+        <div class="product-detail-desc">${openP.desc}</div>
+        <div style="font-size:12px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Especificações</div>
+        ${openP.specs.map(([l,v])=>`<div class="spec-row"><span class="spec-label">${l}</span><span class="spec-val">${v}</span></div>`).join('')}
+        <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            ${openP.oldPrice?`<div style="font-size:12px;color:var(--gray);text-decoration:line-through;">${fmtPrice(openP.oldPrice)}</div>`:''}
+            <div style="font-family:'Rajdhani',sans-serif;font-size:28px;font-weight:700;color:var(--orange);">${fmtPrice(openP.price)}</div>
+          </div>
+          <button class="btn-primary" data-addid="${openP.id}" style="width:auto;padding:12px 22px;margin-top:0;">＋ Adicionar ao Carrinho</button>
+        </div>
+      </div>
+    </div>`:''}
+
+  </div>`;
+}
+
+function videosScreen(){
+  const filter = ui.videoFilter || 'Todos';
+  const nrTags = ['Todos', ...new Set(YT_VIDEOS.map(v => v.nr))];
+
+  const filtered = YT_VIDEOS.filter(v => filter === 'Todos' || v.nr === filter);
+  const hasRealIds = YT_VIDEOS[0].videoId !== 'COLOQUE_ID_VIDEO_1';
+
+  return `<div class="screen ${ui.screen==='videos'?'active':''}" id="screen-videos">
+    <div class="sec-title">▶ Vídeo-Aulas</div>
+
+    <!-- Banner do Canal -->
+    <div class="yt-channel-banner" id="btn-goto-channel">
+      <div class="yt-logo">▶</div>
+      <div class="yt-channel-info">
+        <div class="yt-channel-name">${YT_CONFIG.channelName}</div>
+        <div class="yt-channel-sub">${YT_CONFIG.handle} · Segurança do Trabalho</div>
+      </div>
+      <button class="yt-sub-btn" id="btn-subscribe">Inscrever-se</button>
+    </div>
+
+    ${!hasRealIds ? `
+    <div class="config-yt-card pop-in">
+      <h3>⚙️ Configure seus vídeos</h3>
+      <p style="font-size:13px;color:var(--gray-light);line-height:1.6;margin-bottom:8px;">
+        Para exibir seus vídeos reais, edite o array <code style="color:#FF6B1A;background:rgba(255,107,26,.1);padding:1px 5px;border-radius:4px;">YT_VIDEOS</code> no arquivo HTML substituindo os campos
+        <strong>videoId</strong> pelos IDs dos seus vídeos do YouTube.<br/><br/>
+        O ID fica na URL: <code style="color:#FF6B1A;background:rgba(255,107,26,.1);padding:1px 5px;border-radius:4px;">youtube.com/watch?v=<strong>SEU_ID_AQUI</strong></code>
+      </p>
+    </div>` : ''}
+
+    <!-- Filtros por NR -->
+    <div class="video-filter-row">
+      ${nrTags.map(t => `<button class="vfilter-pill ${filter===t?'active':''}" data-vfilter="${t}">${t}</button>`).join('')}
+    </div>
+
+    <div style="font-size:11px;color:var(--gray);margin-bottom:12px;">${filtered.length} vídeo${filtered.length!==1?'s':''} encontrado${filtered.length!==1?'s':''}</div>
+
+    <!-- Lista de vídeos -->
+    ${filtered.map(v => {
+      const thumb = `https://img.youtube.com/vi/${v.videoId}/hqdefault.jpg`;
+      return `
+      <div class="video-card pop-in" data-videoid="${v.videoId}" data-videotitle="${v.title.replace(/"/g,'&quot;')}">
+        <div class="video-thumb">
+          <img src="${thumb}" alt="${v.title}" loading="lazy" onerror="this.src='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 320 180%22><rect width=%22320%22 height=%22180%22 fill=%22%23162236%22/><text x=%22160%22 y=%2295%22 text-anchor=%22middle%22 fill=%22%238B9CB0%22 font-size=%2214%22>${v.nr}</text></svg>'"/>
+          <div class="video-play-overlay">
+            <div class="play-btn">▶</div>
+          </div>
+          <div class="video-duration">${v.duration}</div>
+        </div>
+        <div class="video-info">
+          <div class="video-nr-tag">${v.nr}</div>
+          <div class="video-title" style="margin-top:6px;">${v.title}</div>
+          <div class="video-meta">
+            <span>👁 ${v.views} visualizações</span>
+            <span>·</span>
+            <span>${v.date}</span>
+            ${v.tags.slice(0,2).map(t=>`<span style="background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px;">${t}</span>`).join('')}
+          </div>
+        </div>
+      </div>`;
+    }).join('')}
+
+    <!-- Modal de vídeo (player inline) -->
+    ${ui.openVideoId ? `
+    <div class="video-modal-overlay" id="video-modal-overlay">
+      <div class="video-modal-inner">
+        <div class="video-modal-close">
+          <button class="close-btn" id="btn-close-video">✕ Fechar</button>
+        </div>
+        <div class="video-iframe-wrap">
+          <iframe
+            src="https://www.youtube.com/embed/${ui.openVideoId}?autoplay=1&rel=0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+        <div class="video-modal-title">${ui.openVideoTitle||''}</div>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+function navBar(){
+  const items=[
+    {id:'home',icon:'🏠',l:'Início'},
+    {id:'quiz',icon:'⚡',l:'Quiz'},
+    {id:'videos',icon:'▶',l:'Vídeos'},
+    {id:'shop',icon:'🛒',l:'Shop'},
+    {id:'perfil',icon:'👤',l:'Perfil'},
+  ];
+  return `<nav class="bottom-nav">${items.map(n=>`<button class="nav-btn ${ui.screen===n.id?'active':''}" data-screen="${n.id}"><div class="nav-icon">${n.icon}</div><span>${n.l}</span></button>`).join('')}</nav>`;
+}
+
+// ================================================================
+//  EVENTS
+// ================================================================
+function bindEvents(){
+  // SETUP
+  const applyBtn = $('btn-apply-config');
+  if(applyBtn) applyBtn.addEventListener('click', applyFirebaseConfig);
+
+  // Offline mode button on setup screen
+  const offlineBtn = $('btn-use-offline');
+  if(offlineBtn) offlineBtn.addEventListener('click', ()=>{
+    USE_OFFLINE = true;
+    ui.view = 'auth'; render();
+    showToast('📱 Modo offline ativado!', 'success');
+  });
+
+  // AUTH tabs
+  const tl=$('tab-login'),tr=$('tab-register');
+  if(tl)tl.addEventListener('click',()=>{ui.authTab='login';ui.formErrors={};render();});
+  if(tr)tr.addEventListener('click',()=>{ui.authTab='register';ui.formErrors={};render();});
+  const gr=$('goto-register'),gl=$('goto-login');
+  if(gr)gr.addEventListener('click',()=>{ui.authTab='register';ui.formErrors={};render();});
+  if(gl)gl.addEventListener('click',()=>{ui.authTab='login';ui.formErrors={};render();});
+
+  // Auth buttons
+  const btnL=$('btn-login'),btnR=$('btn-register');
+  if(btnL)btnL.addEventListener('click',doLogin);
+  if(btnR)btnR.addEventListener('click',doRegister);
+
+  // Enter key
+  document.querySelectorAll('.field-input').forEach(inp=>{
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ ui.authTab==='login'?doLogin():doRegister(); }});
+  });
+
+  // Avatar picker
+  document.querySelectorAll('.avatar-opt').forEach(el=>{
+    el.addEventListener('click',()=>{
+      ui.selectedAvatar=parseInt(el.dataset.av);
+      document.querySelectorAll('.avatar-opt').forEach(a=>a.classList.remove('sel'));
+      el.classList.add('sel');
+    });
+  });
+
+  // APP nav
+  document.querySelectorAll('.nav-btn').forEach(b=>b.addEventListener('click',()=>{
+    const s=b.dataset.screen;
+    if(s==='quiz'&&!ui.quizActive&&!userData.quizHistory?.length){startQuiz();}
+    else{ui.screen=s;render();}
+  }));
+  const sq=$('btn-start-quiz');if(sq)sq.addEventListener('click',startQuiz);
+  const gv=$('btn-goto-videos');if(gv)gv.addEventListener('click',()=>{ui.screen='videos';render();});
+  const gs=$('btn-goto-shop');if(gs)gs.addEventListener('click',()=>{ui.screen='shop';render();});
+
+  // ── Shop events ──
+  // Category pills
+  document.querySelectorAll('.cat-pill[data-cat]').forEach(btn=>{
+    btn.addEventListener('click',()=>{ ui.shopCategory=btn.dataset.cat; render(); });
+  });
+  // Add to cart (grid + detail)
+  document.querySelectorAll('[data-addid]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      addToCart(btn.dataset.addid);
+      if(ui.openProductId){ ui.openProductId=null; ui.cartOpen=true; }
+      render();
+      showToast('🛒 Adicionado ao carrinho!','success');
+    });
+  });
+  // Open product detail (card click)
+  document.querySelectorAll('.product-card[data-prod]').forEach(card=>{
+    card.addEventListener('click',e=>{
+      if(e.target.closest('[data-addid]')) return;
+      ui.openProductId=card.dataset.prod; render();
+    });
+  });
+  // Close product detail
+  const cpd=$('btn-close-product');if(cpd)cpd.addEventListener('click',()=>{ui.openProductId=null;render();});
+  const pdo=$('product-detail-overlay');if(pdo)pdo.addEventListener('click',e=>{if(e.target===pdo){ui.openProductId=null;render();}});
+  // Open / close cart
+  const obc=$('btn-open-cart');if(obc)obc.addEventListener('click',()=>{ui.cartOpen=true;render();});
+  const clc=$('btn-close-cart');if(clc)clc.addEventListener('click',()=>{ui.cartOpen=false;render();});
+  const cbg=$('cart-bg');if(cbg)cbg.addEventListener('click',()=>{ui.cartOpen=false;render();});
+  // Qty buttons
+  document.querySelectorAll('[data-incid]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();addToCart(b.dataset.incid);render();}));
+  document.querySelectorAll('[data-decid]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();removeFromCart(b.dataset.decid);render();}));
+  // Clear cart
+  const clr=$('btn-clear-cart');if(clr)clr.addEventListener('click',()=>{ui.cart={};render();});
+  // Checkout → WhatsApp
+  const ckBtn=$('btn-checkout');if(ckBtn)ckBtn.addEventListener('click',()=>{ window.open(buildWhatsAppMsg(),'_blank'); });
+  const bib=$('btn-biblioteca');if(bib)bib.addEventListener('click',()=>{ ui.screen='biblioteca'; render(); });
+  document.querySelectorAll('.option-btn:not(.disabled)').forEach(b=>b.addEventListener('click',()=>{
+    if(!ui.answered)answerQ(parseInt(b.dataset.idx));
+  }));
+  const nb=$('btn-next');if(nb)nb.addEventListener('click',nextQ);
+  const rb=$('btn-restart');if(rb)rb.addEventListener('click',startQuiz);
+  const hb=$('btn-home-from-result');if(hb)hb.addEventListener('click',()=>{ui.screen='home';render();});
+  const lo=$('btn-logout');if(lo)lo.addEventListener('click',doLogout);
+
+  // ── Video events ──
+  document.querySelectorAll('.video-card[data-videoid]').forEach(card=>{
+    card.addEventListener('click',()=>{
+      ui.openVideoId    = card.dataset.videoid;
+      ui.openVideoTitle = card.dataset.videotitle;
+      render();
+    });
+  });
+  const closeVid = $('btn-close-video');
+  if(closeVid) closeVid.addEventListener('click',()=>{ ui.openVideoId=null; ui.openVideoTitle=null; render(); });
+  const vidOverlay = $('video-modal-overlay');
+  if(vidOverlay) vidOverlay.addEventListener('click',e=>{ if(e.target===vidOverlay){ ui.openVideoId=null; ui.openVideoTitle=null; render(); }});
+
+  // Video filter pills
+  document.querySelectorAll('.vfilter-pill[data-vfilter]').forEach(btn=>{
+    btn.addEventListener('click',()=>{ ui.videoFilter=btn.dataset.vfilter; render(); });
+  });
+
+  // Channel / subscribe buttons
+  const goChan = $('btn-goto-channel'); if(goChan) goChan.addEventListener('click',()=>window.open(YT_CONFIG.channelUrl,'_blank'));
+  const subBtn  = $('btn-subscribe');    if(subBtn)  subBtn.addEventListener('click',e=>{ e.stopPropagation(); window.open(YT_CONFIG.channelUrl,'_blank'); });
+
+  // ── Countdown ticker for daily quiz ──
+  const countEl = $('quiz-countdown');
+  if(countEl){
+    let secs = secondsUntilMidnight();
+    const tick = setInterval(()=>{
+      secs--;
+      const el = $('quiz-countdown');
+      if(!el){ clearInterval(tick); return; }
+      if(secs<=0){ clearInterval(tick); render(); return; }
+      el.textContent = formatCountdown(secs);
+    },1000);
+  }
+
+  // Library — NR card accordion
+  document.querySelectorAll('.nr-card[data-nr]').forEach(card=>{
+    card.addEventListener('click', e=>{
+      if(e.target.closest('.nr-card-body')) return; // don't close when clicking inside
+      const id = card.dataset.nr;
+      ui.openNR = ui.openNR === id ? null : id;
+      render();
+    });
+  });
+
+  // Library search
+  const libSearch = $('lib-search');
+  if(libSearch){
+    libSearch.addEventListener('input', e=>{
+      ui.librarySearch = e.target.value;
+      ui.openNR = null;
+      render();
+    });
+  }
+
+  // Library filters
+  document.querySelectorAll('.filter-pill[data-filter]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      ui.libraryFilter = btn.dataset.filter;
+      ui.openNR = null;
+      render();
+    });
+  });
+
+  // Profile edit
+  const openEdit  = $('btn-open-edit');  if(openEdit)  openEdit.addEventListener('click', openProfileEdit);
+  const openEdit2 = $('btn-open-edit2'); if(openEdit2) openEdit2.addEventListener('click', openProfileEdit);
+  const closeEdit = $('btn-close-edit'); if(closeEdit) closeEdit.addEventListener('click', closeProfileEdit);
+  const overlay   = $('modal-overlay');  if(overlay)   overlay.addEventListener('click', e=>{ if(e.target===overlay) closeProfileEdit(); });
+  const saveBtn   = $('btn-save-profile'); if(saveBtn) saveBtn.addEventListener('click', saveProfile);
+
+  // Emoji avatar picker inside modal
+  document.querySelectorAll('.photo-opt[data-emoji]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      ui.editPhotoPreview = el.dataset.emoji;
+      document.querySelectorAll('.photo-opt').forEach(a=>a.classList.remove('sel'));
+      el.classList.add('sel');
+      render();
+    });
+  });
+
+  // Photo upload
+  const photoInput = $('photo-upload');
+  if(photoInput){
+    photoInput.addEventListener('change', e=>{
+      const file = e.target.files[0];
+      if(!file) return;
+      if(file.size > 2*1024*1024){ showToast('Foto muito grande! Máximo 2 MB.','error'); return; }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        ui.editPhotoPreview = ev.target.result; // base64 data URL
+        render();
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+}
+
+// ================================================================
+//  PROFILE EDIT
+// ================================================================
+function openProfileEdit(){
+  ui.editProfileOpen  = true;
+  ui.editPhotoPreview = userData.avatar; // start with current avatar
+  render();
+}
+
+function closeProfileEdit(){
+  ui.editProfileOpen  = false;
+  ui.editPhotoPreview = null;
+  render();
+}
+
+async function saveProfile(){
+  const nameVal   = ($('edit-name')||{}).value?.trim()||'';
+  const sectorVal = ($('edit-sector')||{}).value||'';
+  if(nameVal.length < 2){ showToast('Nome deve ter pelo menos 2 caracteres.','error'); return; }
+
+  ui.savingProfile = true; render();
+
+  // Apply changes
+  userData.name   = nameVal;
+  userData.sector = sectorVal;
+  if(ui.editPhotoPreview) userData.avatar = ui.editPhotoPreview;
+
+  try {
+    await saveUserData(currentUser.uid, userData);
+    ui.editProfileOpen  = false;
+    ui.editPhotoPreview = null;
+    ui.savingProfile    = false;
+    render();
+    showToast('✅ Perfil atualizado com sucesso!','success');
+  } catch(e){
+    ui.savingProfile = false;
+    render();
+    showToast('⚠ Erro ao salvar: '+e.message,'error');
+  }
+}
+
+// ================================================================
+//  FIREBASE CONFIG from setup form
+// ================================================================
+async function applyFirebaseConfig(){
+  const cfg={
+    apiKey:            $('cfg-apiKey')?.value?.trim()||'',
+    authDomain:        $('cfg-authDomain')?.value?.trim()||'',
+    projectId:         $('cfg-projectId')?.value?.trim()||'',
+    storageBucket:     $('cfg-storageBucket')?.value?.trim()||'',
+    messagingSenderId: $('cfg-msgSenderId')?.value?.trim()||'',
+    appId:             $('cfg-appId')?.value?.trim()||'',
+  };
+  if(!cfg.apiKey||!cfg.projectId||!cfg.authDomain){
+    showToast('Preencha pelo menos API Key, Auth Domain e Project ID','error');
+    return;
+  }
+  ui.loading = true; render();
+  try {
+    if(typeof firebase === 'undefined' || window.FIREBASE_LOAD_ERROR){
+      throw new Error('SDK do Firebase não foi carregado. Verifique sua conexão com a internet.');
+    }
+    if(firebase.apps.length){ firebase.apps.forEach(a=>{ try{a.delete();}catch(e){} }); }
+    fbApp  = firebase.initializeApp(cfg);
+    fbAuth = firebase.auth();
+    fbDb   = firebase.firestore();
+    USE_OFFLINE = false;
+    window.FIREBASE_READY = true;
+    setupAuthListener();
+    ui.view = 'auth'; ui.loading = false;
+    render();
+    showToast('🔥 Firebase conectado com sucesso!','success');
+  } catch(e){
+    ui.loading = false;
+    showToast('Erro ao conectar: '+e.message,'error');
+    render();
+  }
+}
+
+// ================================================================
+//  QUIZ LOGIC
+// ================================================================
+function startQuiz(){
+  if(!canPlayToday()){
+    showToast('⏳ Você já fez o quiz de hoje! Volte amanhã.','error');
+    ui.screen='quiz'; render();
+    return;
+  }
+  ui.activeQuestions = shuffle(allQuestions).slice(0,10);
+  ui.quizActive=true; ui.currentQ=0; ui.quizScore=0;
+  ui.selectedAnswer=null; ui.answered=false;
+  userData.rankChanged=false;
+  ui.screen='quiz'; render();
+}
+
+function answerQ(idx){
+  const q=ui.activeQuestions[ui.currentQ];
+  ui.selectedAnswer=idx; ui.answered=true; userData.totalAnswered++;
+  if(idx===q.correct){ui.quizScore+=10; userData.totalCorrect++; spawnConfetti();}
+  render();
+}
+
+function nextQ(){
+  if(ui.currentQ+1<10){ui.currentQ++;ui.selectedAnswer=null;ui.answered=false;render();}
+  else finishQuiz();
+}
+
+async function finishQuiz(){
+  const pct = ui.quizScore; // 0-100
+  const xpGained = Math.round(ui.quizScore * 1.5) + (pct === 100 ? 30 : 0);
+
+  // ── Acumula XP nos dois contadores ──
+  userData.totalXp   = (userData.totalXp   || 0) + xpGained;
+  userData.monthlyXp = (userData.monthlyXp || 0) + xpGained;
+
+  // ── Recalcula nível a partir do totalXp (nunca zera) ──
+  const prevLevel = userData.level;
+  const lvData = computeLevel(userData.totalXp);
+  userData.level = lvData.level;
+  if(userData.level > prevLevel){
+    showToast(`🎉 LEVEL UP! Nível ${userData.level} — ${getLevelTitle(userData.level)}!`, 'success');
+  }
+
+  // ── Ranking mensal: adversários ganham XP aleatório ──
+  const prev = getRankPos();
+  LEADERBOARD_BASE.forEach(p=>{ p.xp += Math.floor(Math.random()*14); });
+  const newRank = getRankPos();
+  userData.rankChanged = newRank < prev;
+
+  // ── Stats & history ──
+  userData.quizDone++; userData.streak++;
+  userData.lastQuizDate = todayKey(); // 1 quiz por dia
+  if(userData.quizDone===1) userData.badges['primeiro-quiz']=true;
+  if(userData.streak>=5)   userData.badges['sequencia']=true;
+  if(pct===100){ userData.badges['zero-acid']=true; spawnConfetti(); }
+  if(ui.activeQuestions.some(q=>q.nr==='NR-35') && pct>=80) userData.badges['nr35-master']=true;
+  if(ui.activeQuestions.some(q=>q.nr==='NR-12') && pct>=80) userData.badges['nr12-pro']=true;
+  if(userData.quizDone>=15) userData.badges['vigilante']=true;
+
+  const mainNr=[...new Set(ui.activeQuestions.map(q=>q.nr))][0];
+  if(!userData.quizHistory) userData.quizHistory=[];
+  userData.quizHistory.push({ pct, xp: xpGained, nr: mainNr });
+
+  // ── 🔥 Salva no Firestore ──
+  try {
+    await saveUserData(currentUser.uid, userData);
+    showToast('✅ Progresso salvo no Firebase!', 'success');
+  } catch(e){
+    showToast('⚠ Erro ao salvar: '+e.message, 'error');
+  }
+
+  ui.quizActive=false; ui.screen='quiz'; render();
+  if(userData.rankChanged) showToast(`📈 Subiu no ranking mensal! Agora ${newRank}° lugar!`, 'success');
+}
+
+// ================================================================
+//  CONFETTI
+// ================================================================
+function spawnConfetti(){
+  const c=$('confetti'); if(!c)return;
+  const cols=['#FF6B1A','#F59E0B','#22C55E','#8B5CF6','#EF4444','#06B6D4'];
+  for(let i=0;i<20;i++){
+    const p=document.createElement('div'); p.className='confetti-piece';
+    p.style.cssText=`left:${Math.random()*100}%;top:${Math.random()*30}%;background:${cols[Math.floor(Math.random()*cols.length)]};border-radius:${Math.random()>.5?'50%':'2px'};animation-delay:${Math.random()*.4}s;animation-duration:${.8+Math.random()*.6}s;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;`;
+    c.appendChild(p); setTimeout(()=>p.remove(),1400);
+  }
+}
+
+// ================================================================
+//  BOOT — funciona tanto online (Firebase) quanto offline (arquivo local)
+// ================================================================
+render(); // mostra splash imediatamente
+
+// Aguarda scripts externos carregarem (max 3s), depois decide modo
+function boot(){
+  const firebaseAvailable = !window.FIREBASE_LOAD_ERROR &&
+                            typeof firebase !== 'undefined' &&
+                            typeof firebase.initializeApp === 'function';
+
+  if(CONFIG_OK && firebaseAvailable){
+    // ── Modo Firebase (online, hospedado) ──
+    if(initFirebase()){
+      setupAuthListener();
+    } else {
+      // Firebase init falhou mesmo com SDK disponível
+      USE_OFFLINE = true;
+      setupAuthListener();
+    }
+  } else if(CONFIG_OK && !firebaseAvailable){
+    // ── SDK não carregou mas config foi preenchida ──
+    // Provavelmente sem internet; usa offline
+    USE_OFFLINE = true;
+    setupAuthListener();
+  } else {
+    // ── Credenciais placeholder (SUA_API_KEY etc) ──
+    // Verifica se há sessão local salva (usuário já usou antes offline)
+    const offlineSession = lsGetSession();
+    if(offlineSession && lsLoadUser(offlineSession)){
+      USE_OFFLINE = true;
+      setupAuthListener();
+    } else {
+      // Mostra setup screen para configurar Firebase OU usar offline
+      setTimeout(()=>{ ui.view='setup'; render(); }, 500);
+    }
+  }
+}
+
+// Aguarda scripts CDN (máx 2.5s) antes de decidir o modo
+if(typeof firebase !== 'undefined'){
+  boot(); // Firebase já carregou
+} else {
+  // Espera um tick para scripts externos terminarem de carregar
+  let waited = 0;
+  const waitInterval = setInterval(()=>{
+    waited += 100;
+    if(typeof firebase !== 'undefined' || window.FIREBASE_LOAD_ERROR || waited >= 2500){
+      clearInterval(waitInterval);
+      boot();
+    }
+  }, 100);
+}
+</script>
+</body>
+</html>
